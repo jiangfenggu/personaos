@@ -1,0 +1,5 @@
+mcp==1.30.0
+pytest==8.4.2
+pycryptodomex==3.23.0
+pywin32>=308; sys_platform == 'win32'
+jieba==0.42.1

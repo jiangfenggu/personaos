@@ -1,0 +1,67 @@
+# Usage: docker compose -f docker-compose.yml -f compose.app.yml --profile media up -d --build
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    env_file: ${PERSONAOS_ENV_FILE:-.env}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PERSONAOS_SERVER_ADDRESS: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/persona_os
+      SPRING_DATASOURCE_USERNAME: personaos
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-personaos_dev_password}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      PERSONAOS_ASSETS_ROOT: /app/data/assets
+      TZ: Asia/Shanghai
+    ports: ["127.0.0.1:7824:7824"]
+    volumes: ["personaos-assets:/app/data/assets"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/7824; printf \"GET /api/health/readiness HTTP/1.0\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q 200'"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      backend: {condition: service_healthy}
+  media:
+    profiles: [media]
+    build: ./services/media
+    restart: unless-stopped
+    environment:
+      PERSONAOS_MEDIA_TOKEN: ${PERSONAOS_MEDIA_TOKEN:-}
+      PERSONAOS_STORAGE_MODE: ${PERSONAOS_ASSETS_MODE:-filesystem}
+      PERSONAOS_S3_ENDPOINT: ${PERSONAOS_S3_ENDPOINT:-http://minio:9000}
+      PERSONAOS_S3_BUCKET: ${PERSONAOS_S3_BUCKET:-personaos-assets}
+      PERSONAOS_S3_ACCESS_KEY: ${PERSONAOS_S3_ACCESS_KEY:-}
+      PERSONAOS_S3_SECRET_KEY: ${PERSONAOS_S3_SECRET_KEY:-}
+    volumes: ["personaos-assets:/data/assets"]
+    ports: ["127.0.0.1:7830:7830"]
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 80
+    mem_limit: 768m
+    cpus: 2
+  minio:
+    profiles: [storage]
+    build: ./services/storage
+    image: personaos-minio:2025-10-15
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${PERSONAOS_S3_ACCESS_KEY:-}
+      MINIO_ROOT_PASSWORD: ${PERSONAOS_S3_SECRET_KEY:-}
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: ["personaos-minio:/data"]
+    restart: unless-stopped
+volumes:
+  personaos-assets:
+  personaos-minio:

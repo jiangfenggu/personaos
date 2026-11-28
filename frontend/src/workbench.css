@@ -1,0 +1,200 @@
+/* New operational views inherit the console palette and typography. Horizontal overflow is local to data/graphs. */
+.workbench-panel {
+  margin-block: 18px;
+  padding: 24px;
+  min-width: 0;
+}
+.workbench-panel h3 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+.workbench-panel h4 {
+  overflow-wrap: anywhere;
+}
+.workbench-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.workbench-panel label,
+.workbench-filter {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.workbench-panel input:not([type="checkbox"]),
+.workbench-panel select,
+.workbench-panel textarea,
+.workbench-filter select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+}
+.workbench-panel textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.workbench-panel button,
+.workbench-panel summary {
+  cursor: pointer;
+}
+.workbench-panel button {
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 9px 13px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.workbench-panel button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.workbench-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.workbench-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.workbench-filters label {
+  flex: 1 1 190px;
+}
+.workbench-records {
+  display: grid;
+  gap: 0;
+}
+.workbench-record {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workbench-record p,
+.workbench-meta,
+.workbench-panel > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.workbench-state {
+  display: inline-block;
+  font-size: 11px;
+  padding: 4px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--accent);
+}
+.workbench-empty {
+  padding: 18px 0;
+}
+.workbench-table-wrap,
+.plan-graph-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.workbench-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+.workbench-table th,
+.workbench-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 12px;
+}
+.workbench-table td p {
+  max-width: 350px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.workbench-detail {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.record-details {
+  margin-block: 12px;
+  max-width: 100%;
+}
+.record-details summary {
+  color: var(--accent);
+  font-size: 13px;
+}
+.record-details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 440px;
+  overflow-y: auto;
+  padding: 15px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  background: var(--bg);
+}
+.plan-graph-scroll {
+  color: var(--muted);
+  padding-block: 15px;
+}
+.plan-graph-scroll rect {
+  fill: var(--surface-soft);
+  stroke: var(--line-strong);
+}
+.plan-graph-scroll text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.plan-graph-scroll .plan-node-status {
+  fill: var(--accent);
+  font-size: 11px;
+}
+.plan-step-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-left: 20px;
+}
+.plan-step-list li {
+  font-size: 12px;
+}
+.asset-player {
+  display: block;
+  width: min(100%, 900px);
+  margin-top: 20px;
+  background: #000;
+}
+.workbench-panel .confirm-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 16px;
+}
+@media (max-width: 700px) {
+  .workbench-panel {
+    padding: 18px 14px;
+  }
+  .workbench-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workbench-panel .action-row {
+    flex-wrap: wrap;
+  }
+  .workbench-panel .action-row button {
+    flex: 1 1 160px;
+  }
+}

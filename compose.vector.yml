@@ -1,0 +1,4 @@
+# Optional override, not part of default startup. Apply both db/optional SQL files after normal Flyway startup.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16

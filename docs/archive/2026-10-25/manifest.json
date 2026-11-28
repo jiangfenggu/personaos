@@ -1,0 +1,409 @@
+[
+  {
+    "source": "docs/ai-gateway-pool-design-zh.md",
+    "archive": "docs/archive/2026-10-25/ai-gateway-pool-design-zh.md",
+    "bytesBefore": 3572,
+    "sha256Before": "93d02de3b8a0d0f308509749998ae3142df5d51e3fc4b35d9d9d39f94a257634",
+    "sha256AfterNavigationUpdate": "7c71384509961db07dec641eff224a7cc6c6f4b5c3421b485b1073960419a5a0",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/architecture-review-verification-and-fixes-2026-07-26.md",
+    "archive": "docs/archive/2026-10-25/architecture-review-verification-and-fixes-2026-07-26.md",
+    "bytesBefore": 6521,
+    "sha256Before": "5a27af059b893c470c3e14d972e2e531a3b8b17b5ff256f0f914cca57085641c",
+    "sha256AfterNavigationUpdate": "a6855309e7c9ac88cab9c4d7d60db5b453c682bc90d831bf7d3b674151567fb7",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/code-audit-2026-07-05.md",
+    "archive": "docs/archive/2026-10-25/code-audit-2026-07-05.md",
+    "bytesBefore": 7361,
+    "sha256Before": "85b143dde71a18689af543d6b8a8c1e0538a0684851b7f63d88a813b2730660f",
+    "sha256AfterNavigationUpdate": "2aaa4e0cb006d9b7058d5145dc5664e97e238fed871fc9700df152c5861996d0",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/code-audit-2026-07-08.md",
+    "archive": "docs/archive/2026-10-25/code-audit-2026-07-08.md",
+    "bytesBefore": 10013,
+    "sha256Before": "8eb8f3d1bf7917769bcccabf16bbdaf33b920f6141399c4da111842dac28ba77",
+    "sha256AfterNavigationUpdate": "38b98daadcbe8c41262dc3b4c2e84b531c379c3f24e36e31c9450ebab7639766",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/code-change-review-2026-06-06.md",
+    "archive": "docs/archive/2026-10-25/code-change-review-2026-06-06.md",
+    "bytesBefore": 737,
+    "sha256Before": "38ae5d1b02aeb7db433211de9081ebf3488a5f78391ac60d684b676d159bcaf8",
+    "sha256AfterNavigationUpdate": "d3d169d7ecd444790723e2a269818d96bebcf665b399fa4f02af51b2d28340c6",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/code-evaluation-2026-07-27.md",
+    "archive": "docs/archive/2026-10-25/code-evaluation-2026-07-27.md",
+    "bytesBefore": 47780,
+    "sha256Before": "673cce2d1f1d3e231af502eb9c323fd582f55f55a0239f0992b369433fa5dd71",
+    "sha256AfterNavigationUpdate": "9c2cc6b10592271a0e1ccbf524202a77ee37813d1d4209802efdd18d7f7f834f",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/code-review-repair-2026-10-25.md",
+    "archive": "docs/archive/2026-10-25/code-review-repair-2026-10-25.md",
+    "bytesBefore": 5294,
+    "sha256Before": "1b01cfd0d2cb910235539572f2bdf16ec137c7ad8816ad1883320d0480b9c04a",
+    "sha256AfterNavigationUpdate": "3309b1bf2a77b622c352f98779978fbdc501c18a51998207df91382a0579dcfa",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/document-reading-guide-zh.md",
+    "archive": "docs/archive/2026-10-25/document-reading-guide-zh.md",
+    "bytesBefore": 1208,
+    "sha256Before": "ba7339480c4c71d7928749709be333d887db5561155a72eb9b10796c42f26842",
+    "sha256AfterNavigationUpdate": "2dabfce155ef715b0930dfa3a36521ea05fbc1d530087e85eb257d001ceda4a1",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/dream-closed-loop-2026-07-09.md",
+    "archive": "docs/archive/2026-10-25/dream-closed-loop-2026-07-09.md",
+    "bytesBefore": 5374,
+    "sha256Before": "be56043d0c6921a4469b9c25cd5461527f2a8d51c2329cd5ca1d40ff66d7a0e6",
+    "sha256AfterNavigationUpdate": "72c5431397ba876a2ec712e4f71de0e03aa4ad2d7f6fcd804e3415dd054f6df9",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/dream-vs-memory-evolution-boundary-2026-07-09.md",
+    "archive": "docs/archive/2026-10-25/dream-vs-memory-evolution-boundary-2026-07-09.md",
+    "bytesBefore": 3084,
+    "sha256Before": "b24de0bb115977445a2312c5555643c7945f884bbc6fa66b6e813fbe25d7988b",
+    "sha256AfterNavigationUpdate": "fd329c4b7bfc88a7dc26c789443f049dd2cd392429b9b9e5e227d8b39f35131d",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/execution-agent-and-research-source-2026-07-05.md",
+    "archive": "docs/archive/2026-10-25/execution-agent-and-research-source-2026-07-05.md",
+    "bytesBefore": 17116,
+    "sha256Before": "02e9fa645a2e5be962f29b250ffe5417f2c4c6d4e26087dc95f616a963562da9",
+    "sha256AfterNavigationUpdate": "934b485be74618075f8f537aee3b10bccb50e74cbf81c27d140ab808d4dd518d",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/execution-chain-audit-2026-07-10.md",
+    "archive": "docs/archive/2026-10-25/execution-chain-audit-2026-07-10.md",
+    "bytesBefore": 7366,
+    "sha256Before": "045666e40191fa87b102f4e2686619bef37098f674ddfd28231d3c3c7e80b636",
+    "sha256AfterNavigationUpdate": "80b076cf0f9440507f5bd00941f37a55a6d8ed5858260f09121f8495584a2e18",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/execution-entry-and-roadmap-2026-07-10.md",
+    "archive": "docs/archive/2026-10-25/execution-entry-and-roadmap-2026-07-10.md",
+    "bytesBefore": 6465,
+    "sha256Before": "10d89365d7f349462065cea3134d90244d8c4f28552ceb4c4d8361f20b61e33a",
+    "sha256AfterNavigationUpdate": "acd27adc65caa3b42030bc12361ef3f449e7df36e7f47e37e2bb1ddd88496957",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/frontend-redesign-plan-2026-07-10.md",
+    "archive": "docs/archive/2026-10-25/frontend-redesign-plan-2026-07-10.md",
+    "bytesBefore": 6194,
+    "sha256Before": "89eaaebc1d2229729eb7a2f131c7866890e6186fc678350203c8bb0d57c726ea",
+    "sha256AfterNavigationUpdate": "364144e419cd133039a1d6d826fc201a67eb5a19dbe1b553f551e6f015df85bc",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/implementation-update-2026-06-06.md",
+    "archive": "docs/archive/2026-10-25/implementation-update-2026-06-06.md",
+    "bytesBefore": 942,
+    "sha256Before": "82e1e6b6ea0896f5f4d75f17766925e8ee86d2f32b0425940c07b36ed8725cd8",
+    "sha256AfterNavigationUpdate": "2140ed1ed1a3dc9d14db511d5d524dd2e0fa867e5872b18807c7669e46a74702",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/landing-page-plan-2026-07-10.md",
+    "archive": "docs/archive/2026-10-25/landing-page-plan-2026-07-10.md",
+    "bytesBefore": 20898,
+    "sha256Before": "009bb2b02984d22520ce00160c12e439cc4decbcb461e5a0970a5871b516ff17",
+    "sha256AfterNavigationUpdate": "9e7f22706f037012d8aae5d7bf8a881bfdeb8c7e87a62b0aeef0319db153436d",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/local-capability-completion-2026-07-07.md",
+    "archive": "docs/archive/2026-10-25/local-capability-completion-2026-07-07.md",
+    "bytesBefore": 4378,
+    "sha256Before": "21c2179ee51c97119889def38d207e695c344e3525240bf8b3129714e1ea5ddd",
+    "sha256AfterNavigationUpdate": "7d2302791882538c9a5e6aaf4bb2f812ffaf9954b4b0a66a919d2a1530cbd0a7",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/local-runtime-setup.md",
+    "archive": "docs/archive/2026-10-25/local-runtime-setup.md",
+    "bytesBefore": 5323,
+    "sha256Before": "1c92ba29f57000e103e1c37b87b87d73d7295988be5122219910b4d12ade786e",
+    "sha256AfterNavigationUpdate": "853a4e1134e8f955893311c778d5e668efa6162ca1e63686a0b425c8bf5b517a",
+    "mergedInto": "docs/local-runtime-setup.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/mcp-console-readiness-2026-10-15.md",
+    "archive": "docs/archive/2026-10-25/mcp-console-readiness-2026-10-15.md",
+    "bytesBefore": 8021,
+    "sha256Before": "b07b237abcf25f5f820429c642081d0b06b188af7ca4c228e069c5c9adb2b847",
+    "sha256AfterNavigationUpdate": "30e66e59e3c1a962f7b39c9099a233990ccc69edcd0b887731f9a0777220b735",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/memory-evolution-engine-design-2026-07-08.md",
+    "archive": "docs/archive/2026-10-25/memory-evolution-engine-design-2026-07-08.md",
+    "bytesBefore": 15013,
+    "sha256Before": "59c979a6e3ff95d10fb72aa3640665243774a4083b063f0c5edd07d547899982",
+    "sha256AfterNavigationUpdate": "bfec4105c106bb53aa27de64d3ecd1f3ecbf3b6642912f1edca509dfb6f6cdb4",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/message-channel-adapter-update-2026-06-06.md",
+    "archive": "docs/archive/2026-10-25/message-channel-adapter-update-2026-06-06.md",
+    "bytesBefore": 5412,
+    "sha256Before": "9debb949ffc1701ee19d6574eb7e6b143b9c84405956029cb61717e74b1f00ef",
+    "sha256AfterNavigationUpdate": "78ef11deb4ac1a622c2bead48a0e91bc393f85c4f42b0024d76306b549dd1de6",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/multi-agent-kanban-control.md",
+    "archive": "docs/archive/2026-10-25/multi-agent-kanban-control.md",
+    "bytesBefore": 21144,
+    "sha256Before": "ef7d156383208da11e54203087e88547195c0848a7832b280b9ff4a50c5e0726",
+    "sha256AfterNavigationUpdate": "96070b0cd4c18f8d690c01db438b724194fb92fd725e8f2fe26b1c18477274b8",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/multi-step-orchestration-design-2026-07-26.md",
+    "archive": "docs/archive/2026-10-25/multi-step-orchestration-design-2026-07-26.md",
+    "bytesBefore": 9300,
+    "sha256Before": "c09b50b9268a174c4b1fc77a0a1dfa250737259dc4a88fe4d0942d2f64290909",
+    "sha256AfterNavigationUpdate": "42ff7f62aed250d968abdcdf76e57ae962e599a1b5372b23f9d7a7ce91251671",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-architecture.md",
+    "archive": "docs/archive/2026-10-25/personaos-architecture.md",
+    "bytesBefore": 936,
+    "sha256Before": "32be693353f0f24ae8faee0d12472a2bb8a650ea4b240e1a156db545e2a2af09",
+    "sha256AfterNavigationUpdate": "8943253b5ef3274a8e551ca6ab50e646f262a65799e57677f25cfe7ffee2495f",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "navigationNote": "Corrected pre-existing or relocated historical section anchor.",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-code-completion-plan-2026-06-07.md",
+    "archive": "docs/archive/2026-10-25/personaos-code-completion-plan-2026-06-07.md",
+    "bytesBefore": 837,
+    "sha256Before": "ff4f68389e0f1ad296c3637d6b66cb22494ed7bc050b58a6f0595e8c5bd69906",
+    "sha256AfterNavigationUpdate": "618eb0a5660246acab15a3efc620876a3c07deda46486ad29ef3515f6b1a37b8",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-code-map-zh.md",
+    "archive": "docs/archive/2026-10-25/personaos-code-map-zh.md",
+    "bytesBefore": 26259,
+    "sha256Before": "830d21bb1c9ed0a2d9499f11bac1fc598b6f1f1c0d388c0cbb560e7f592acc28",
+    "sha256AfterNavigationUpdate": "6dd67173ff9ae6ea7969510a1df799b2b996f355e7bbe537711e9be9abde17ce",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-development-plan-2026-06-04.md",
+    "archive": "docs/archive/2026-10-25/personaos-development-plan-2026-06-04.md",
+    "bytesBefore": 1059,
+    "sha256Before": "bab6f65194a4b93e55b41da13905289e436804e3c32eca4fc5fa68d72f054c56",
+    "sha256AfterNavigationUpdate": "f0719e4a8d17c3363015f36d693ef0f15ad6a6566504b2699c9448833905a284",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-environment-guide-zh.md",
+    "archive": "docs/archive/2026-10-25/personaos-environment-guide-zh.md",
+    "bytesBefore": 26029,
+    "sha256Before": "cb9e2b4c71810874a44af181987890d1d0addb2b0ab08092580a99187ff4ae47",
+    "sha256AfterNavigationUpdate": "199ab961a96bfe04af4b62c4924b9a39ffaaea1434337d9331f6441fe7472544",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-execution-plan-2026-06-14.md",
+    "archive": "docs/archive/2026-10-25/personaos-execution-plan-2026-06-14.md",
+    "bytesBefore": 13464,
+    "sha256Before": "438c4aa2942387143bbf3a516f803229dd3b24426776236996e848190c4b524b",
+    "sha256AfterNavigationUpdate": "f4ec0f7e3e26ff283e8d990ad413d92cb01aaf4848d60eb50d562fadd67f98da",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-gap-analysis-2026-06-14.md",
+    "archive": "docs/archive/2026-10-25/personaos-gap-analysis-2026-06-14.md",
+    "bytesBefore": 7826,
+    "sha256Before": "610a8e575d9451ee0321d2e05cd853979fff4d9763e4ec7bce7b522e03fbd8ab",
+    "sha256AfterNavigationUpdate": "d353b8f3c2721d033953d426d2d607d7478e6207a010e4b2afd87ef04f62b2e2",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-handoff-for-ai.md",
+    "archive": "docs/archive/2026-10-25/personaos-handoff-for-ai.md",
+    "bytesBefore": 861,
+    "sha256Before": "c5a7ebaaac7294e0e3b782f98b0235a336e23ae11f2874a7716585a774e42ca2",
+    "sha256AfterNavigationUpdate": "eee7266cbb9079b1b0b65d69c0739f6538c699253b250d5b2a23110fcade8490",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-jira-tasks.md",
+    "archive": "docs/archive/2026-10-25/personaos-jira-tasks.md",
+    "bytesBefore": 859,
+    "sha256Before": "85517dddb58307dcd5533824db193925f71145af911d8611c0f0a6d21dc29a9e",
+    "sha256AfterNavigationUpdate": "fdd7132cec9e41bd889cdfcca32c29fe5ea0868259c2deebf950d3e7ab7babbd",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-memory-system-design-2026-06-06.md",
+    "archive": "docs/archive/2026-10-25/personaos-memory-system-design-2026-06-06.md",
+    "bytesBefore": 30174,
+    "sha256Before": "e6e99439a699bce4fb1777043b63fd9992c8f55d4e6bd0406addce534fc38b3a",
+    "sha256AfterNavigationUpdate": "0eac29b6db9ae2eaa2e11a60a0b5b3aa37466ab65287c2e23adf5709b6f5a991",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-next-week-plan-2026-06-01.md",
+    "archive": "docs/archive/2026-10-25/personaos-next-week-plan-2026-06-01.md",
+    "bytesBefore": 718,
+    "sha256Before": "f5c6c5f2493ca46c221374125d8dd1f4788482f21303a1d259e6d31a2664579a",
+    "sha256AfterNavigationUpdate": "36abfd1b101eff0c8c6e4fbfd17c23cd57a46156a5cd2e6a4e4432b7d3dc1795",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-reading-guide-and-code-reference-zh.md",
+    "archive": "docs/archive/2026-10-25/personaos-reading-guide-and-code-reference-zh.md",
+    "bytesBefore": 80337,
+    "sha256Before": "fe7dd122b582212b05ce722cbfe57b8a93a311bd79012432fce60a97d0b87bff",
+    "sha256AfterNavigationUpdate": "95a5a5eab5c83402de4fbed3bd90f63306bf95adf63d35a47495a8b2acb2cee7",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "navigationNote": "Corrected pre-existing or relocated historical section anchor.",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-technical-analysis.md",
+    "archive": "docs/archive/2026-10-25/personaos-technical-analysis.md",
+    "bytesBefore": 981,
+    "sha256Before": "5275b3fb7b322ef4b9cbd83d37ac9fd57364c2dd2d5782a413c4795e701c7aac",
+    "sha256AfterNavigationUpdate": "3190532186244bd3830b8e32e848fdfcaeace5d20f4a6cdc7816f20ba358c950",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/personaos-technical-documentation.md",
+    "archive": "docs/archive/2026-10-25/personaos-technical-documentation.md",
+    "bytesBefore": 889,
+    "sha256Before": "4c22265fe880959dde43906fda37215230d0cffcfbef98a5840637b43193543e",
+    "sha256AfterNavigationUpdate": "32bb97db9326a9b9737baa57ea8a2ddbad8f631bd1ae61ce119c2120118fbbbd",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/PersonaOS-从零阅读说明和文档目录.txt",
+    "archive": "docs/archive/2026-10-25/PersonaOS-从零阅读说明和文档目录.txt",
+    "bytesBefore": 16297,
+    "sha256Before": "ceb18ec953049c13a894a3363c63ab695bad65b70d9f8bf7aed5fa59abb6b0a7",
+    "sha256AfterNavigationUpdate": "ceb18ec953049c13a894a3363c63ab695bad65b70d9f8bf7aed5fa59abb6b0a7",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/README.md",
+    "archive": "docs/archive/2026-10-25/README-before-consolidation.md",
+    "bytesBefore": 16797,
+    "sha256Before": "3b75bb33ad720953e62ec91d0c50602e7c47c5e1d574fcd07144307c3cb2054c",
+    "sha256AfterNavigationUpdate": "3fa2c9cd0216e993b23f1da7500c374649d6c9a298b0a1036b8370b255d999df",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/remaining-gaps-2026-07-09.md",
+    "archive": "docs/archive/2026-10-25/remaining-gaps-2026-07-09.md",
+    "bytesBefore": 6298,
+    "sha256Before": "0fa45ba7c588ec318d456aeda7579fb0d0598bc6ac8ee2e2dfd80ff6b1b6a543",
+    "sha256AfterNavigationUpdate": "b72c8b121f3cd18e27eb6502d18677298e5ceaf780272eddfe5116b630099d1c",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/runtime-audit-and-draft-compensation-2026-06-06.md",
+    "archive": "docs/archive/2026-10-25/runtime-audit-and-draft-compensation-2026-06-06.md",
+    "bytesBefore": 4213,
+    "sha256Before": "4a5a7a22d6665192e17afd8fd025e02022fdfb5182fbbe7078d335f0e9bf850d",
+    "sha256AfterNavigationUpdate": "d6f007bf09990b3e783740b06982670c9e4db382b84e59d4010ca3faa026c58e",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/runtime-mcp-profile-update-2026-07-07.md",
+    "archive": "docs/archive/2026-10-25/runtime-mcp-profile-update-2026-07-07.md",
+    "bytesBefore": 9697,
+    "sha256Before": "466c2a1be053559380396a407dda339541d2932149cbdc8f1ceb14efbe21a54e",
+    "sha256AfterNavigationUpdate": "37bd7a23ee44d000fa866c6dc877a04b00ddbcdc0de81592a777b3031a5dbb8e",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/security-approval-runtime-repair-2026-10-14.md",
+    "archive": "docs/archive/2026-10-25/security-approval-runtime-repair-2026-10-14.md",
+    "bytesBefore": 9002,
+    "sha256Before": "2b4938f9bc86f9ebf63537fa0bb81193ea31e03f8b82359bf833eaf5ed77386d",
+    "sha256AfterNavigationUpdate": "cf2ee3d4b2bdea419a654666ecd84aaa78cbb0d10ccbf561fdf4d0c4bd040e5a",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/task-state-machine-postgres.md",
+    "archive": "docs/archive/2026-10-25/task-state-machine-postgres.md",
+    "bytesBefore": 7004,
+    "sha256Before": "67978424dcb95f802c3ff7e0fa653c9c5d89df0a9a7a67e55eeaaec8ab39355b",
+    "sha256AfterNavigationUpdate": "389f5799800bc64e5cfadd55b443b70570129959fba963a13840682302b6c306",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  },
+  {
+    "source": "docs/unimplemented-and-degraded-features-2026-07-08.md",
+    "archive": "docs/archive/2026-10-25/unimplemented-and-degraded-features-2026-07-08.md",
+    "bytesBefore": 12954,
+    "sha256Before": "7ab39f6d971d8f85d8a8f894d19c6568bf798c14b7b26e38b6aaeed3ecd11c6a",
+    "sha256AfterNavigationUpdate": "8d59eead24e217537aba27da4f85b818c6f5dc18b3be6782b85505f4353e8baa",
+    "mergedInto": "docs/system-design.md; docs/code-reference.md; docs/project-status.md",
+    "publicSnapshot": true
+  }
+]

@@ -1,0 +1,2 @@
+# Isolate in a dedicated venv. Core HTTP/mock mode uses Python's standard library only.
+wxauto @ https://github.com/cluic/wxauto/archive/05e5a52379c99f401dc512acfdd811b3d701da8b.zip#sha256=0bbf0b02e4c1df478a55fdb33b59c5f269873cfaf1b2cf783503a2e6ef3bfa4b ; sys_platform == 'win32'

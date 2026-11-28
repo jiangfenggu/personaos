@@ -1,0 +1,30 @@
+personaos:
+  assets:
+    mode: ${PERSONAOS_ASSETS_MODE:filesystem}
+    root: ${PERSONAOS_ASSETS_ROOT:data/assets}
+    endpoint: ${PERSONAOS_S3_ENDPOINT:}
+    bucket: ${PERSONAOS_S3_BUCKET:personaos-assets}
+    access-key: ${PERSONAOS_S3_ACCESS_KEY:}
+    secret-key: ${PERSONAOS_S3_SECRET_KEY:}
+    region: ${PERSONAOS_S3_REGION:us-east-1}
+  proactive:
+    enabled: ${PERSONAOS_PROACTIVE_ENABLED:false}
+    inactivity-days: ${PERSONAOS_PROACTIVE_INACTIVITY_DAYS:14}
+    cooldown-days: ${PERSONAOS_PROACTIVE_COOLDOWN_DAYS:7}
+    daily-limit: ${PERSONAOS_PROACTIVE_DAILY_LIMIT:5}
+    topics: ${PERSONAOS_PROACTIVE_TOPICS:}
+  network:
+    allowed-private-hosts: ${PERSONAOS_NETWORK_ALLOWED_PRIVATE_HOSTS:localhost,127.0.0.1,::1,host.docker.internal,media,minio,ollama}
+    max-response-bytes: 2097152
+spring:
+  task:
+    scheduling:
+      pool:
+        size: 4
+      shutdown:
+        await-termination: false
+logging:
+  logback:
+    rollingpolicy:
+      max-history: 14
+      total-size-cap: 200MB

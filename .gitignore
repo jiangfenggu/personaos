@@ -1,0 +1,90 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### Local env / agent state ###
+.env
+.env.*
+!.env.example
+.claude/
+
+### Frontend generated files ###
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+### IntelliJ IDEA ###
+.idea/
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### One-off local artifacts ###
+frontend/build-err.txt
+frontend/build-out.txt
+frontend/tsc-out.txt
+frontend/tsc-exit.txt
+frontend/vite-out.txt
+frontend/vite-exit.txt
+patch_app.py
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+data/
+backups/
+
+
+### Private runtime data and local tools ###
+/NodeJs/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.dpapi
+*.pem
+*.p12
+*.pfx
+.local/
+.agents/
+.codex/
+.aws/
+services/wechat-gateway/config.json
+services/wechat-gateway/state/
+services/wechat-gateway/*token*.txt
+services/wechat-history/history.json
+services/wechat-history/*token*.txt
+services/wechat-history/output/

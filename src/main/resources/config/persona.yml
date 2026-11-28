@@ -1,0 +1,133 @@
+personaos:
+  admin:
+    token: ${PERSONAOS_ADMIN_TOKEN:}
+
+  persona:
+    name: ${PERSONAOS_PERSONA_NAME:PersonaOS}
+    style: ${PERSONAOS_PERSONA_STYLE:幽默、直接、温和}
+    rules:
+      - "不要回复类似“建议回复如下”的废话"
+      - "不要表现得像助手，要像真实朋友在聊天"
+      - "回复内容尽量控制在 2-3 句话以内"
+      - "如果对话结束，可以用简洁的表情符号收尾"
+
+  draft:
+    timeout-minutes: ${PERSONAOS_DRAFT_TIMEOUT_MINUTES:30}
+
+  content:
+    video-tool-name: ${PERSONAOS_CONTENT_VIDEO_TOOL_NAME:content_generate_video}
+    publish-tool-name: ${PERSONAOS_CONTENT_PUBLISH_TOOL_NAME:content_publish}
+    default-platform: ${PERSONAOS_CONTENT_DEFAULT_PLATFORM:draft}
+
+  dev:
+    local-mcp:
+      # 本地内容 MCP 验证服务默认关闭。需要验证 content_generate_video/content_publish
+      # 调用链时，打开该开关并把 MCP_PRIMARY_BASE_URL 指向 /api/dev/local-mcp。
+      enabled: ${PERSONAOS_DEV_LOCAL_MCP_ENABLED:false}
+
+  cognition:
+    value-scoring:
+      enabled: ${PERSONAOS_COGNITION_VALUE_SCORING_ENABLED:false}
+      provider: ${PERSONAOS_COGNITION_VALUE_SCORING_PROVIDER:api}
+      threshold: ${PERSONAOS_COGNITION_VALUE_SCORING_THRESHOLD:0.5}
+      timeout-ms: ${PERSONAOS_COGNITION_VALUE_SCORING_TIMEOUT_MS:2000}
+      weights:
+        privacy-protection: ${PERSONAOS_COGNITION_WEIGHT_PRIVACY_PROTECTION:0.95}
+        owner-time-saving: ${PERSONAOS_COGNITION_WEIGHT_OWNER_TIME_SAVING:0.85}
+        social-maintenance: ${PERSONAOS_COGNITION_WEIGHT_SOCIAL_MAINTENANCE:0.80}
+        monetization-efficiency: ${PERSONAOS_COGNITION_WEIGHT_MONETIZATION_EFFICIENCY:0.70}
+        cost-control: ${PERSONAOS_COGNITION_WEIGHT_COST_CONTROL:0.65}
+        risk-avoidance: ${PERSONAOS_COGNITION_WEIGHT_RISK_AVOIDANCE:0.90}
+
+  location:
+    name: ${PERSONAOS_LOCATION_NAME:武汉}
+    latitude: ${PERSONAOS_LOCATION_LATITUDE:30.5928}
+    longitude: ${PERSONAOS_LOCATION_LONGITUDE:114.3055}
+
+  weather:
+    location: ${PERSONAOS_WEATHER_LOCATION:}
+    cache-hours: ${PERSONAOS_WEATHER_CACHE_HOURS:2}
+    weatherapi:
+      key: ${PERSONAOS_WEATHERAPI_KEY:}
+
+  profile-analysis:
+    enabled: ${PERSONAOS_PROFILE_ANALYSIS_ENABLED:false}
+    provider: ${PERSONAOS_PROFILE_ANALYSIS_PROVIDER:custom}
+    endpoint: ${PERSONAOS_PROFILE_ANALYSIS_ENDPOINT:}
+    api-key: ${PERSONAOS_PROFILE_ANALYSIS_API_KEY:}
+    timeout-ms: ${PERSONAOS_PROFILE_ANALYSIS_TIMEOUT_MS:3000}
+    min-text-length: ${PERSONAOS_PROFILE_ANALYSIS_MIN_TEXT_LENGTH:600}
+
+  owner:
+    default-channel: ${PERSONAOS_OWNER_DEFAULT_CHANNEL:WECHAT}
+    identities:
+      WECHAT: ${PERSONAOS_OWNER_WECHAT_ID:${PERSONAOS_WECHAT_OWNER_ID:}}
+      TELEGRAM: ${PERSONAOS_OWNER_TELEGRAM_ID:}
+      FEISHU: ${PERSONAOS_OWNER_FEISHU_ID:}
+
+  telegram:
+    inbound-enabled: ${PERSONAOS_TELEGRAM_INBOUND_ENABLED:false}
+    inbound-mode: ${PERSONAOS_TELEGRAM_INBOUND_MODE:polling}
+    webhook-secret: ${PERSONAOS_TELEGRAM_WEBHOOK_SECRET:}
+    enabled: ${PERSONAOS_TELEGRAM_ENABLED:false}
+    bot-token: ${PERSONAOS_TELEGRAM_BOT_TOKEN:}
+    base-url: ${PERSONAOS_TELEGRAM_BASE_URL:https://api.telegram.org}
+    send-timeout-ms: ${PERSONAOS_TELEGRAM_SEND_TIMEOUT_MS:5000}
+
+  feishu:
+    inbound-enabled: ${PERSONAOS_FEISHU_INBOUND_ENABLED:false}
+    inbound-mode: ${PERSONAOS_FEISHU_INBOUND_MODE:websocket}
+    verification-token: ${PERSONAOS_FEISHU_VERIFICATION_TOKEN:}
+    encrypt-key: ${PERSONAOS_FEISHU_ENCRYPT_KEY:}
+    enabled: ${PERSONAOS_FEISHU_ENABLED:false}
+    app-id: ${PERSONAOS_FEISHU_APP_ID:}
+    app-secret: ${PERSONAOS_FEISHU_APP_SECRET:}
+    base-url: ${PERSONAOS_FEISHU_BASE_URL:https://open.feishu.cn}
+    receive-id-type: ${PERSONAOS_FEISHU_RECEIVE_ID_TYPE:open_id}
+    send-timeout-ms: ${PERSONAOS_FEISHU_SEND_TIMEOUT_MS:5000}
+
+  mcp:
+    enabled: ${PERSONAOS_MCP_ENABLED:false}
+    approval-token: ${PERSONAOS_MCP_APPROVAL_TOKEN:}
+    # HTTP 单次调用上限 45 秒；租期至少 60 秒，超时外发只能核对，不能自动重发。
+    execution-timeout-seconds: ${PERSONAOS_MCP_EXECUTION_TIMEOUT_SECONDS:120}
+    recovery-interval-ms: ${PERSONAOS_MCP_RECOVERY_INTERVAL_MS:60000}
+    servers:
+      - name: ${PERSONAOS_MCP_PRIMARY_NAME:content}
+        transport: ${PERSONAOS_MCP_PRIMARY_TRANSPORT:direct-json-rpc}
+        headers:
+          Authorization: ${PERSONAOS_MCP_PRIMARY_AUTHORIZATION:}
+        base-url: ${PERSONAOS_MCP_PRIMARY_BASE_URL:}
+        enabled: ${PERSONAOS_MCP_PRIMARY_ENABLED:false}
+
+  rag:
+    enabled: ${PERSONAOS_RAG_ENABLED:false}
+    top-k: ${PERSONAOS_RAG_TOP_K:5}
+    embedding:
+      provider: ${PERSONAOS_RAG_EMBEDDING_PROVIDER:placeholder}
+      dimension: ${PERSONAOS_RAG_EMBEDDING_DIMENSION:768}
+      openai-base-url: ${PERSONAOS_RAG_EMBEDDING_OPENAI_BASE_URL:https://api.openai.com/v1}
+      openai-api-key: ${PERSONAOS_RAG_EMBEDDING_OPENAI_API_KEY:${PERSONAOS_AI_OPENAI_API_KEY:}}
+      openai-model: ${PERSONAOS_RAG_EMBEDDING_OPENAI_MODEL:text-embedding-3-small}
+      openai-timeout-ms: ${PERSONAOS_RAG_EMBEDDING_OPENAI_TIMEOUT_MS:30000}
+
+  research:
+    cron: ${PERSONAOS_RESEARCH_CRON:0 0 7 * * *}
+    external:
+      enabled: ${PERSONAOS_RESEARCH_EXTERNAL_ENABLED:false}
+      max-items: ${PERSONAOS_RESEARCH_EXTERNAL_MAX_ITEMS:8}
+      timeout-ms: ${PERSONAOS_RESEARCH_EXTERNAL_TIMEOUT_MS:5000}
+      rss-feeds: []
+
+  wechat:
+    inbound-token: ${PERSONAOS_WECHAT_INBOUND_TOKEN:}
+    gateway-token: ${PERSONAOS_WECHAT_GATEWAY_TOKEN:}
+    gateway-strict-response: ${PERSONAOS_WECHAT_GATEWAY_STRICT_RESPONSE:false}
+    gateway-idempotent: ${PERSONAOS_WECHAT_GATEWAY_IDEMPOTENT:false}
+    gateway-url: ${PERSONAOS_WECHAT_GATEWAY_URL:http://localhost:5000}
+    owner-id: ${PERSONAOS_WECHAT_OWNER_ID:}
+    send-timeout-ms: ${PERSONAOS_WECHAT_SEND_TIMEOUT_MS:5000}
+    max-retries: ${PERSONAOS_WECHAT_MAX_RETRIES:3}
+
+  news:
+    rss-url: ${PERSONAOS_NEWS_RSS_URL:https://news.google.com/rss?hl=zh-CN&gl=CN&ceid=CN:zh-Hans}

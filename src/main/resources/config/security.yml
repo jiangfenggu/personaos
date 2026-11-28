@@ -1,0 +1,11 @@
+personaos:
+  security:
+    # 默认白名单必须为空：本项目是本机自用系统，空白名单表示开发/本地模式，
+    # 允许所有非群聊消息通过后续安全检查。真实微信 ID 不应该写死在仓库配置里；
+    # 如果以后需要限制联系人，再在本机 application-local.yml 或环境变量里单独覆盖。
+    whitelist: []
+  tool:
+    default-risk: L3_EXTERNAL_WRITE
+    risk-overrides:
+      content_generate_video: L3_EXTERNAL_WRITE
+      content_publish: L3_EXTERNAL_WRITE

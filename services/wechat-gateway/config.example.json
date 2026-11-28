@@ -1,0 +1,16 @@
+{
+  "account": "personal",
+  "driver": "mock",
+  "expectedVersion": "3.9.12.55",
+  "expectedAccountName": "填写本人微信昵称",
+  "stateDir": "state",
+  "tokenFile": "gateway-token.txt",
+  "backendUrl": "http://127.0.0.1:7824",
+  "inboundTokenFile": "inbound-token.txt",
+  "port": 5032,
+  "pollSeconds": 1,
+  "sendingEnabled": false,
+  "contacts": [
+    {"id": "filehelper", "title": "文件传输助手", "kind": "private", "mode": "monitor", "allowSend": false}
+  ]
+}

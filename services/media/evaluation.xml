@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evaluation>
+  <qa_pair><question>工具列表中，生成图文 MP4 的工具名称是什么？</question><answer>content_generate_video</answer></qa_pair>
+  <qa_pair><question>工具列表中，登记本地作品库的工具名称是什么？</question><answer>content_publish</answer></qa_pair>
+  <qa_pair><question>两种媒体工具是否都声明幂等？</question><answer>true</answer></qa_pair>
+  <qa_pair><question>生成工具返回的资产标识前缀是什么？</question><answer>asset://</answer></qa_pair>
+  <qa_pair><question>本地发布结果的前缀是什么？</question><answer>library://</answer></qa_pair>
+  <qa_pair><question>通过资产 manifest 和真实视频字节应使用哪种摘要算法核验完整性？</question><answer>SHA-256</answer></qa_pair>
+  <qa_pair><question>资产 manifest 中标识所属内容片段的字段是什么？</question><answer>contentPieceId</answer></qa_pair>
+  <qa_pair><question>本地媒体服务能否直接发布到任意外部社交平台？</question><answer>false</answer></qa_pair>
+  <qa_pair><question>默认文件存储允许请求以 ../ 路径读取任意文件吗？</question><answer>false</answer></qa_pair>
+  <qa_pair><question>本地作品库发布前，必须存在与内容片段匹配的什么持久记录？</question><answer>asset manifest</answer></qa_pair>
+</evaluation>

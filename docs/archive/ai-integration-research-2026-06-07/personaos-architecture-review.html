@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PersonaOS Architecture Review</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: "default" });</script>
+</head>
+<body class="bg-zinc-50 text-zinc-900">
+  <main class="mx-auto max-w-6xl px-6 py-8">
+    <header class="mb-8">
+      <p class="text-sm text-zinc-500">2026-06-07</p>
+      <h1 class="text-3xl font-semibold tracking-tight">PersonaOS 架构审查可视化报告</h1>
+      <p class="mt-3 max-w-3xl text-zinc-700">
+        本报告聚焦“设计哪里不够好、哪里需要加深”。结论：项目方向正确，
+        但 runtime、Agent、AI provider、Context、Tool policy 五个 seam 需要优先加深。
+      </p>
+    </header>
+
+    <section class="grid gap-4 md:grid-cols-2">
+      <article class="rounded-lg border border-red-200 bg-white p-5">
+        <div class="mb-2 inline-flex rounded bg-red-100 px-2 py-1 text-xs font-semibold text-red-700">Strong</div>
+        <h2 class="text-xl font-semibold">1. Runtime 还不是可恢复调度器</h2>
+        <p class="mt-2 text-sm text-zinc-700">
+          当前 Redis leftPop 仍是实际取任务路径，缺少 PostgreSQL 原子 claim、lease 和超时回收。
+          进程崩溃后任务可能停在 READY/RUNNING，无法自动恢复。
+        </p>
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">Before</h3>
+            <div class="mermaid">
+flowchart TB
+  Redis["Redis queue"] --> Worker["TaskWorker"]
+  Worker --> DB["task_snapshot"]
+  Worker --> Agent["AgentWorker"]
+            </div>
+          </div>
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">After</h3>
+            <div class="mermaid">
+flowchart TB
+  DB["task_snapshot READY"] --> Dispatcher["TaskDispatcher claim+lease"]
+  Redis["Redis wakeup only"] --> Dispatcher
+  Dispatcher --> Worker["Agent Executor"]
+  Worker --> Run["task_run heartbeat"]
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rounded-lg border border-orange-200 bg-white p-5">
+        <div class="mb-2 inline-flex rounded bg-orange-100 px-2 py-1 text-xs font-semibold text-orange-700">Strong</div>
+        <h2 class="text-xl font-semibold">2. Agent seam 太浅</h2>
+        <p class="mt-2 text-sm text-zinc-700">
+          AgentWorker 只有 agentName/supports/run，无法表达 lane、并发、风险、资源锁、审批策略。
+          多 Agent 增加后，调度逻辑会重新膨胀。
+        </p>
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">Before</h3>
+            <div class="mermaid">
+flowchart TB
+  Worker --> Supports["supports(context)"]
+  Supports --> Run["run(context)"]
+            </div>
+          </div>
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">After</h3>
+            <div class="mermaid">
+flowchart TB
+  Descriptor["AgentDescriptor"] --> Lane["lane/concurrency/risk"]
+  Descriptor --> Types["task types"]
+  Descriptor --> Locks["resource locks"]
+  Dispatcher --> Descriptor
+  Dispatcher --> Run["run(context)"]
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rounded-lg border border-orange-200 bg-white p-5">
+        <div class="mb-2 inline-flex rounded bg-orange-100 px-2 py-1 text-xs font-semibold text-orange-700">Worth exploring</div>
+        <h2 class="text-xl font-semibold">3. AI Router 还不是 provider 架构</h2>
+        <p class="mt-2 text-sm text-zinc-700">
+          当前只是 Claude/DeepSeek 字符串路由。要做本地优先，需要 AiRequest、AiProvider、
+          privacy level、fallback、health、cost log。
+        </p>
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">Before</h3>
+            <div class="mermaid">
+flowchart TB
+  Router["AiRouterService"] --> Claude
+  Router --> DeepSeek
+            </div>
+          </div>
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">After</h3>
+            <div class="mermaid">
+flowchart TB
+  Request["AiRequest"] --> Router
+  Router --> Ollama
+  Router --> Claude
+  Router --> DeepSeek
+  Router --> LocalAI
+  Router --> Log["ai_request_log"]
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rounded-lg border border-orange-200 bg-white p-5">
+        <div class="mb-2 inline-flex rounded bg-orange-100 px-2 py-1 text-xs font-semibold text-orange-700">Worth exploring</div>
+        <h2 class="text-xl font-semibold">4. Context 拼装缺预算</h2>
+        <p class="mt-2 text-sm text-zinc-700">
+          环境、历史、长期记忆现在直接拼字符串。加入 RAG 和 MCP 结果后，需要 ContextBlock、
+          token 预算、来源隔离和注入审计。
+        </p>
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">Before</h3>
+            <div class="mermaid">
+flowchart TB
+  Env --> Prompt
+  History --> Prompt
+  Memory --> Prompt
+            </div>
+          </div>
+          <div class="rounded border bg-zinc-50 p-3">
+            <h3 class="text-sm font-semibold">After</h3>
+            <div class="mermaid">
+flowchart TB
+  Env --> Blocks["ContextBlock[]"]
+  History --> Blocks
+  Memory --> Blocks
+  RAG --> Blocks
+  Tools --> Blocks
+  Blocks --> Budget["ContextAssembler budget+audit"]
+  Budget --> Prompt
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="mt-8 rounded-lg border bg-white p-6">
+      <h2 class="text-xl font-semibold">Top Recommendation</h2>
+      <p class="mt-2 text-zinc-700">
+        先做 TaskDispatcher + lease。原因很直接：多 Agent、RAG、MCP、本地模型都要跑在任务运行时上。
+        如果运行时不能恢复，后面能力越多，失败状态越难定位。
+      </p>
+      <ol class="mt-4 list-decimal space-y-2 pl-6 text-sm text-zinc-700">
+        <li>新增 dispatcher 字段和迁移。</li>
+        <li>实现 PostgreSQL 原子 claim。</li>
+        <li>Redis 降级为 wakeup signal。</li>
+        <li>新增 lease timeout 回收。</li>
+        <li>补 Testcontainers 集成测试。</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

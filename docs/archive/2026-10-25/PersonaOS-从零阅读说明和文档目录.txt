@@ -1,0 +1,568 @@
+PersonaOS 从零阅读说明和文档目录
+日期：2026-07-05
+
+============================================================
+一、你现在先记住一句话
+============================================================
+
+PersonaOS 不是聊天机器人，也不是工具箱。
+
+它是一个“以主人为中心的个人 Agent 操作系统”：
+
+1. 微信、控制台、定时任务都可以把任务交给系统。
+2. 系统先过安全层，再进入任务运行时。
+3. 任务运行时负责排队、执行、挂起、恢复、审计。
+4. Agent 负责具体任务，例如社交回复、研究复盘、内容生产、工具执行。
+5. 人格配置只用于“生成社交/微信回复”这一件事。
+6. 其它系统决策、信息处理、任务执行都应该保持客观中立。
+7. 金融、发布、外部写入、工具执行等高风险动作必须等待主人审批。
+
+你如果完全不知道系统到哪了，不要先读最长的技术分析。
+先按本文下面的顺序读。
+
+
+============================================================
+二、当前系统大概是什么状态
+============================================================
+
+当前 PersonaOS 已经不是最早的“微信机器人雏形”。
+
+现在代码里已经有这些真实模块：
+
+1. 安全层
+   - Prompt 注入检测。
+   - 微信白名单。
+   - 金融/外部写操作审批边界。
+   - 工具风险等级和 ToolGuard。
+
+2. 运行时内核
+   - 任务入队。
+   - TaskWorker 执行任务。
+   - TaskDispatcher 从 PostgreSQL 恢复 READY 任务。
+   - task_snapshot 保存任务当前状态。
+   - task_run 保存每次执行尝试。
+   - task_event 保存事件审计。
+   - task_checkpoint 保存长任务业务断点。
+   - 当前不启用 LangGraph4j，断点续跑由 PersonaOS 自研运行时负责。
+
+3. 社交回复 Agent
+   - 处理社交回复任务。
+   - 只有这里会使用人格配置。
+   - 生成草稿后走主人确认。
+
+4. 主人命令 Agent
+   - 处理主人直接指令。
+   - 通过统一消息通道把结果发给主人。
+
+5. 研究 Agent
+   - 生成每日复盘。
+   - 支持 ResearchSource 接口。
+   - RSS/Atom 研究源默认关闭，开启后只读。
+
+6. 执行 Agent
+   - 负责把任务 payload 转成 MCP 工具调用。
+   - 它自己不直接执行外部动作。
+   - 所有工具调用必须进入 MCP 安全链。
+
+7. 内容 Agent
+   - 生成中立口播脚本。
+   - 请求视频生成工具审批。
+   - 请求发布工具审批。
+   - 审批通过后会把工具结果回写到 content_piece 和 task_checkpoint。
+   - 真实视频生成和真实发布还需要实际 MCP server 联调。
+
+8. MCP 工具层
+   - McpToolService 是工具调用统一入口。
+   - ToolGuard 决定允许、拒绝、还是要求主人审批。
+   - ToolApprovalService 负责审批后执行工具。
+   - HttpJsonRpcMcpTransport 已有本地协议测试，但真实 MCP server 仍需联调。
+
+9. AI 路由
+   - 已有 6 家核心 Provider：
+     DeepSeek、OpenAI、Claude、GLM、Gemini、Ollama。
+   - 还有 gateway_pool 动态中转池。
+   - fallback 顺序是：
+     deepseek -> openai -> claude -> glm -> gemini -> ollama -> gateway_pool
+
+10. 认知内核
+    - 阶段一：规则匹配。
+    - 阶段二：价值评分，默认关闭。
+    - 阶段二已补价值权重向量：
+      隐私保护、主人省时、社交维系、变现效率、成本控制、风险规避。
+    - 阶段三：程序记忆检索。
+
+11. 记忆系统
+    - 长期记忆一期已经有代码。
+    - 有记忆治理、画像投影、敏感记忆过滤、记忆进化。
+    - RAG/pgvector 是可选基座，不是默认启动能力。
+
+12. 多消息通道
+    - 微信网关客户端。
+    - Telegram 出站通道。
+    - 飞书出站通道。
+    - 上层代码应该依赖 MessageDeliveryService，不直接依赖平台 API。
+
+
+============================================================
+三、你现在只需要先看这 5 份
+============================================================
+
+如果你完全迷糊，可以先读这 5 份；具体开发任务仍按根目录 `AGENTS.md` 和 `docs/README.md` 按需取用：
+
+1. docs/README.md
+
+   这是现在 docs 目录的总入口。
+   它告诉你哪些文档是当前权威，哪些是历史参考。
+   不确定资料位置时，从这里查索引。
+
+2. docs/execution-agent-and-research-source-2026-07-05.md
+
+   这是 2026-07-05 最新实现说明。
+   重点看：
+   - 执行 Agent。
+   - ResearchSource。
+   - RSS 研究源。
+   - 长任务 checkpoint。
+   - 内容 Agent。
+   - 6 家 AI 路由。
+   - 认知价值评分。
+   - Telegram / 飞书。
+   - MCP 协议测试。
+   - 审批结果回写。
+
+3. docs/code-audit-2026-07-05.md
+
+   这是最新代码审计。
+   重点看：
+   - 哪些问题已经修复。
+   - 哪些设计不是过度设计。
+   - 哪些过度设计已经删掉。
+   - 哪些东西还不能假装完成。
+
+4. docs/personaos-code-map-zh.md
+
+   这是代码地图。
+   用来快速知道每个 package 是干什么的。
+   适合你想改代码前先找入口。
+
+5. docs/personaos-reading-guide-and-code-reference-zh.md
+
+   这是详细代码参考。
+   它很长，不建议第一遍通读。
+   你可以把它当字典，用来查类、表、接口、配置。
+
+
+============================================================
+四、如果你只有 30 分钟，按这个读
+============================================================
+
+第 1 步：
+打开 docs/README.md
+只看：
+- PersonaOS 当前系统总览
+- 系统概览与按需参考
+- 按模块阅读
+
+第 2 步：
+打开 docs/execution-agent-and-research-source-2026-07-05.md
+只看：
+- 本次完成内容
+- 长任务断点续跑
+- 内容 Agent 编排闭环
+- 六家核心 AI 路由
+- 认知价值评分权重向量
+- 后续接入建议
+
+第 3 步：
+打开 docs/code-audit-2026-07-05.md
+只看：
+- 发现并修复的问题
+- 保留但需要说明的设计
+- 仍未伪装完成的事项
+
+读完这三步，你就能知道：
+- 系统现在是真的有什么。
+- 哪些模块只是还没真实外部联调。
+- 下一步改代码不要碰错边界。
+
+
+============================================================
+五、如果你想完整理解系统，按这个读
+============================================================
+
+第一轮：建立全局地图
+
+1. docs/README.md
+2. docs/execution-agent-and-research-source-2026-07-05.md
+3. docs/code-audit-2026-07-05.md
+4. docs/personaos-code-map-zh.md
+
+第二轮：理解运行时和审批
+
+5. docs/task-state-machine-postgres.md
+6. docs/runtime-audit-and-draft-compensation-2026-06-06.md
+7. docs/message-channel-adapter-update-2026-06-06.md
+
+第三轮：理解智能能力
+
+8. docs/personaos-memory-system-design-2026-06-06.md
+9. docs/ai-gateway-pool-design-zh.md
+10. docs/personaos-execution-plan-2026-06-14.md
+
+第四轮：查详细代码参考
+
+11. docs/personaos-reading-guide-and-code-reference-zh.md
+
+第五轮：查历史背景
+
+12. docs/personaos-gap-analysis-2026-06-14.md
+13. docs/personaos-execution-plan-2026-06-14.md
+14. docs/multi-agent-kanban-control.md
+
+
+============================================================
+六、按你要做的事情读什么
+============================================================
+
+1. 我要理解系统整体
+
+   读：
+   - docs/README.md
+   - docs/execution-agent-and-research-source-2026-07-05.md
+   - docs/personaos-code-map-zh.md
+
+2. 我要改安全层和审批
+
+   读：
+   - docs/code-audit-2026-07-05.md
+   - docs/runtime-audit-and-draft-compensation-2026-06-06.md
+   - docs/execution-agent-and-research-source-2026-07-05.md
+
+   重点代码：
+   - security.SecurityFilter
+   - security.tool.ToolGuard
+   - mcp.McpToolService
+   - mcp.ToolApprovalService
+   - approval.service.DraftService
+
+3. 我要改运行时和断点续跑
+
+   读：
+   - docs/task-state-machine-postgres.md
+   - docs/runtime-audit-and-draft-compensation-2026-06-06.md
+   - docs/execution-agent-and-research-source-2026-07-05.md
+
+   重点代码：
+   - runtime.TaskQueue
+   - runtime.TaskWorker
+   - runtime.TaskDispatcher
+   - runtime.TaskSnapshotStore
+   - runtime.TaskCheckpointStore
+   - runtime.controller.TaskQueryController
+
+4. 我要改内容 Agent
+
+   读：
+   - docs/execution-agent-and-research-source-2026-07-05.md
+   - docs/code-audit-2026-07-05.md
+
+   重点代码：
+   - agent.ContentAgentWorker
+   - content.ContentPipelineService
+   - content.ContentToolApprovalListener
+   - content.ContentController
+   - content.ContentPiece
+
+5. 我要改研究 Agent
+
+   读：
+   - docs/execution-agent-and-research-source-2026-07-05.md
+   - docs/personaos-execution-plan-2026-06-14.md
+
+   重点代码：
+   - agent.ResearchAgentWorker
+   - research.DailyReviewService
+   - research.ResearchSource
+   - research.RssResearchSource
+   - research.DailyResearchJob
+
+6. 我要改执行 Agent 和 MCP
+
+   读：
+   - docs/execution-agent-and-research-source-2026-07-05.md
+   - docs/code-audit-2026-07-05.md
+
+   重点代码：
+   - agent.ExecutionAgentWorker
+   - mcp.McpToolService
+   - mcp.McpToolRegistry
+   - mcp.HttpJsonRpcMcpTransport
+   - mcp.ToolApprovalService
+
+7. 我要改 AI 路由
+
+   读：
+   - docs/execution-agent-and-research-source-2026-07-05.md
+   - docs/ai-gateway-pool-design-zh.md
+
+   重点代码：
+   - ai.AiRouterService
+   - ai.AiProvider
+   - ai.OpenAiProvider
+   - ai.GeminiProvider
+   - ai.GlmProvider
+   - ai.gateway.*
+
+8. 我要改记忆系统或 RAG
+
+   读：
+   - docs/personaos-memory-system-design-2026-06-06.md
+   - docs/personaos-code-map-zh.md
+   - docs/personaos-execution-plan-2026-06-14.md
+
+   重点代码：
+   - memory.longterm.*
+   - memory.ProceduralMemoryService
+   - rag.RagService
+   - rag.EmbeddingService
+
+9. 我要启动项目或跑测试
+
+   读：
+   - docs/local-runtime-setup.md
+
+   常用命令：
+   - mvn test
+   - mvn spring-boot:run
+
+
+============================================================
+七、哪些文档不要先看
+============================================================
+
+这些文档现在已经合并归档，只保留跳转说明，不需要第一遍阅读：
+
+1. docs/personaos-technical-analysis.md
+
+   已合并归档。
+   当前看 docs/code-audit-2026-07-05.md 和 docs/personaos-code-map-zh.md。
+
+2. docs/personaos-technical-documentation.md
+
+   已合并归档。
+   当前看 docs/personaos-reading-guide-and-code-reference-zh.md。
+
+3. docs/personaos-jira-tasks.md
+
+   已合并归档。
+   当前看 docs/personaos-execution-plan-2026-06-14.md 和 7 月审计。
+
+4. docs/personaos-handoff-for-ai.md
+
+   已合并归档。
+   当前看本文、docs/README.md 和代码地图。
+
+5. docs/implementation-update-2026-06-06.md
+
+   已合并归档。
+   当前看 docs/execution-agent-and-research-source-2026-07-05.md。
+
+6. docs/code-change-review-2026-06-06.md
+
+   已合并归档。
+   当前看 docs/code-audit-2026-07-05.md。
+
+7. docs/personaos-development-plan-2026-06-04.md
+
+   已合并归档。
+   当前看 docs/personaos-execution-plan-2026-06-14.md。
+
+8. docs/personaos-code-completion-plan-2026-06-07.md
+
+   已合并归档。
+   当前看 7 月实现说明和 7 月审计。
+
+9. docs/personaos-next-week-plan-2026-06-01.md
+
+   已合并归档。
+   不作为当前计划。
+
+10. docs/personaos-architecture.md
+
+   已合并归档。
+   当前看 docs/personaos-code-map-zh.md。
+
+
+============================================================
+八、当前最容易误解的地方
+============================================================
+
+1. “人格”不是系统底色。
+
+   人格只用于社交回复。
+   内容 Agent、研究 Agent、执行 Agent、认知评分、工具审批都不应该调用人格配置。
+
+2. 内容 Agent 不是自动发布系统。
+
+   它能生成脚本，能创建视频/发布审批。
+   但真实视频生成和真实发布必须走 MCP 工具和主人审批。
+
+3. MCP 工具不是随便执行。
+
+   所有工具都要过：
+   McpToolService -> ToolGuard -> ToolApprovalService
+
+4. RAG 不是默认可用的完整语义记忆。
+
+   pgvector RAG 是可选基座。
+   真正语义检索需要数据库装 pgvector，并配置 embedding。
+
+5. 已合并归档文档不是当前状态。
+
+   以 docs/README.md、7 月实现说明、7 月代码审计为准。
+
+6. 测试通过不等于外部服务已联调。
+
+   当前本地测试覆盖代码逻辑和本地协议模拟。
+   真实 MCP server、真实视频工具、真实发布工具还需要外部配置后联调。
+
+
+============================================================
+九、文档目录总表
+============================================================
+
+当前入口：
+
+- docs/README.md
+  文档总入口。以后先看它。
+
+- docs/PersonaOS-从零阅读说明和文档目录.txt
+  你现在正在看的文件。给完全不了解系统的人用。
+
+- docs/document-reading-guide-zh.md
+  旧入口兼容文件。现在只指向 README.md。
+
+
+当前最新实现和审计：
+
+- docs/execution-agent-and-research-source-2026-07-05.md
+  7 月最新实现说明。
+
+- docs/code-audit-2026-07-05.md
+  7 月最新代码审计。
+
+
+当前代码地图和查表：
+
+- docs/personaos-code-map-zh.md
+  代码地图。
+
+- docs/personaos-reading-guide-and-code-reference-zh.md
+  详细代码参考。
+
+- docs/local-runtime-setup.md
+  本地运行和测试说明。
+
+
+当前专题文档：
+
+- docs/ai-gateway-pool-design-zh.md
+  AI 中转池设计。
+
+- docs/personaos-memory-system-design-2026-06-06.md
+  记忆系统设计。
+
+- docs/task-state-machine-postgres.md
+  任务状态机和 PostgreSQL 快照。
+
+- docs/runtime-audit-and-draft-compensation-2026-06-06.md
+  运行时审计和草稿补偿。
+
+- docs/message-channel-adapter-update-2026-06-06.md
+  消息通道适配说明。
+
+- docs/personaos-execution-plan-2026-06-14.md
+  6 月中旬执行计划。
+
+- docs/personaos-gap-analysis-2026-06-14.md
+  6 月中旬差距分析。
+
+- docs/multi-agent-kanban-control.md
+  多 Agent 看板和控制设计。
+
+
+已合并归档文档：
+
+- docs/personaos-development-plan-2026-06-04.md
+  早期开发计划。现在只保留归档指针。
+
+- docs/personaos-architecture.md
+  早期整体架构图。现在只保留归档指针。
+
+- docs/implementation-update-2026-06-06.md
+  6 月 6 日实现进度。现在只保留归档指针。
+
+- docs/code-change-review-2026-06-06.md
+  6 月代码审查。现在只保留归档指针。
+
+- docs/personaos-code-completion-plan-2026-06-07.md
+  6 月 7 日代码补全计划。现在只保留归档指针。
+
+- docs/personaos-next-week-plan-2026-06-01.md
+  早期下周计划。现在只保留归档指针。
+
+- docs/personaos-handoff-for-ai.md
+  早期 AI 交接文档。现在只保留归档指针。
+
+- docs/personaos-jira-tasks.md
+  早期任务清单。现在只保留归档指针。
+
+- docs/personaos-technical-documentation.md
+  早期技术文档。现在只保留归档指针。
+
+- docs/personaos-technical-analysis.md
+  早期全量技术分析。现在只保留归档指针。
+
+
+规格底稿：
+
+- docs/superpowers/specs/2026-06-06-message-channel-design.md
+  消息通道设计 spec。
+
+- docs/superpowers/specs/2026-06-08-context-compression-design.md
+  上下文压缩设计 spec。
+
+
+归档资料：
+
+- docs/archive/ai-integration-research-2026-06-07/README.md
+  6 月 7 日 AI 集成研究资料。它已经从仓库根目录移到 docs/archive，
+  不属于当前开发必需上下文，只在查历史研究背景时阅读。
+
+
+============================================================
+十、最终建议
+============================================================
+
+以后你只需要记住：
+
+1. 不知道读什么，先打开：
+   docs/README.md
+
+2. 完全不了解系统，先读：
+   docs/PersonaOS-从零阅读说明和文档目录.txt
+
+3. 想知道最新代码做了什么，读：
+   docs/execution-agent-and-research-source-2026-07-05.md
+
+4. 想知道哪些代码是必要的、哪些是过度设计，读：
+   docs/code-audit-2026-07-05.md
+
+5. 想改代码找入口，读：
+   docs/personaos-code-map-zh.md
+
+6. 想查具体类、表、接口，读：
+   docs/personaos-reading-guide-and-code-reference-zh.md
+
+不要同时打开十几份文档一起看。
+先按本文顺序看，系统会清楚很多。

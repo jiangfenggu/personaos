@@ -1,0 +1,4 @@
+CREATE TABLE channel_cursor (
+    channel_key VARCHAR(128) PRIMARY KEY,cursor_value BIGINT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

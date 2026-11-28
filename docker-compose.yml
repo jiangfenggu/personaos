@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: personaos-postgres
+    environment:
+      POSTGRES_DB: persona_os
+      POSTGRES_USER: personaos
+      POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-personaos_dev_password}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - personaos-postgres-data:/var/lib/postgresql/data
+      # 建表统一由应用启动时的 Flyway 迁移（db/migration）负责，
+      # 不再挂载遗留的 src/main/sql/personaos.sql——两者结构已分叉，
+      # initdb 预建表会导致 Flyway V1 校验/执行冲突。
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U personaos -d persona_os"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: personaos-redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - personaos-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  personaos-postgres-data:
+  personaos-redis-data:

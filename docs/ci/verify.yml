@@ -1,0 +1,73 @@
+name: Verify PersonaOS
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: mvn -B verify
+      - run: python scripts/assert_test_results.py
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: pip install -r services/media/requirements.txt -r scripts/requirements-verification.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk ffmpeg
+      - run: python -m pytest -q services/media
+        env:
+          PERSONAOS_FFMPEG_BIN: /usr/bin/ffmpeg
+      - run: pip install -r services/wechat-history/requirements.txt
+      - run: python -m pytest -q services/wechat-history
+      - run: python scripts/verify_local_stack.py --soak-seconds 60
+      - run: python -m unittest discover -s services/wechat-gateway -p "test_*.py"
+      - run: python scripts/verify_docs.py
+      - run: git diff --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-evidence
+          path: |
+            target/surefire-reports
+            target/e2e
+  container-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r services/media/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: docker build -t personaos-backend:verification .
+      - run: docker build -t personaos-frontend:verification frontend
+      - run: docker build -t personaos-media:verification services/media
+      - run: python scripts/verify_container_stack.py
+      - run: docker build -t personaos-minio:2025-10-15 services/storage
+      - run: python scripts/verify_storage.py
+      - run: python scripts/verify_container_stack.py --storage s3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: container-storage-evidence
+          path: |
+            target/container-stack
+            target/container-stack-s3
+            target/storage

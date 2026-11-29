@@ -76,7 +76,12 @@ function Details({
   );
 }
 function State({ value }: { value: unknown }) {
-  return <span className="workbench-state">{text(value)}</span>;
+  const labels: Record<string, string> = { PENDING: '待审核', APPROVED: '已批准', REJECTED: '已拒绝',
+    READY: '待执行', RUNNING: '执行中', DONE: '已完成', FAILED: '失败', SUSPENDED: '等待确认',
+    SENT: '已发送', SENDING: '发送中', SEND_UNCERTAIN: '发送结果待核对', EXPIRED: '已过期',
+    EDITED_AND_SENT: '修改后已发送', LEGACY_REVIEW: '历史记录待审核', ACTIVE: '生效中',
+    CONFIRMED: '已确认', DISMISSED: '已忽略', DRAFT: '草稿', BLOCKED: '已阻塞' };
+  return <span className="workbench-state" title={text(value)}>{labels[text(value)] ?? text(value)}</span>;
 }
 
 /** before 是数据库记录游标；每页独立请求，不能把前端数组截断冒充服务端分页。 */
@@ -111,7 +116,7 @@ function Records({
       <ErrorNotice error={query.error} />
       {query.isPending && <p role="status">正在读取…</p>}
       {!query.isPending && !query.error && !rows.length && (
-        <p className="workbench-empty">暂无记录。</p>
+        <div className="workbench-empty"><strong>暂时没有{title}</strong><p>有新的记录时会显示在这里，你也可以稍后刷新查看。</p></div>
       )}
       <div className="workbench-records">
         {rows.map((row) => (
@@ -543,8 +548,8 @@ export function PlansWorkspace() {
               placeholder="整理本地运行情况，生成一份带来源和行动建议的报告。"
             />
           </label>
-          <button disabled={!goal.trim() || mutation.isPending}>
-            生成执行计划
+          <button type="submit" disabled={!goal.trim() || mutation.isPending}>
+            {mutation.isPending ? '正在提交目标…' : '生成执行计划'}
           </button>
         </form>
         <ErrorNotice error={mutation.error} />
@@ -1315,6 +1320,14 @@ export function OperationsWorkspace() {
     <section className="panel workbench-panel">
       <h3>运行依赖与保留策略</h3>
       <ErrorNotice error={query.error || retention.error} />
+      {query.isPending && <p role="status">正在检查运行环境…</p>}
+      {query.data && <div className="diagnostic-grid">
+        {[['database', '任务数据库'], ['redis', '消息调度'], ['ready', '服务就绪']].map(([key, label]) => {
+          const healthy = query.data[key] === 'UP' || query.data[key] === true;
+          return <div key={key} className={`diagnostic-cell${healthy ? '' : ' degraded'}`}><span>{label}</span>
+            <strong>{healthy ? '运行正常' : '需要检查'}</strong></div>;
+        })}
+      </div>}
       <Details title="依赖与恢复状态" value={query.data} />
       <Details title="数据保留预览（只读）" value={retention.data} />
       <p>

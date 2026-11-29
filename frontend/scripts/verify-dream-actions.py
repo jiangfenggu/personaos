@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright, expect
 
 def main():
     calls = []
+    authenticated = False
     submissions = {}
     insights = [
         dict(id=1, insightType="TASK_FAILURE_PATTERN", summary="待审核洞察 QA", reviewStatus="PENDING_REVIEW", createdAt="2026-10-25T12:00:00"),
@@ -21,16 +22,27 @@ def main():
     ]
 
     def api(route):
+        nonlocal authenticated
         request = route.request
         url = request.url.split("/api", 1)[1].split("?", 1)[0]
         calls.append((request.method, url, request.headers))
         if url == "/wechat/health":
             route.fulfill(status=200, content_type="text/plain", body="PersonaOS backend healthy")
             return
-        header = "x-personaos-approval-token" if url.startswith("/mcp/") else "x-personaos-admin-token"
-        if request.headers.get(header) != "qa-secret":
+        if url == "/console/session":
+            if request.method == "POST":
+                authenticated = request.post_data_json.get('adminToken') == 'qa-secret'
+            elif request.method == "DELETE":
+                assert request.headers.get('x-personaos-csrf') == 'synthetic-csrf'
+                authenticated = False
+            route.fulfill(json={'mode':'token','authenticated':authenticated,'approvalAuthenticated':authenticated,
+                                'mcpEnabled':True,'csrfToken':'synthetic-csrf' if authenticated else ''})
+            return
+        if not authenticated:
             route.fulfill(status=403, json={"code": "ADMIN_TOKEN_INVALID", "message": "后台管理令牌无效"})
             return
+        if request.method not in ('GET', 'HEAD'):
+            assert request.headers.get('x-personaos-csrf') == 'synthetic-csrf'
         if request.method == "POST" and url in ("/execution/tool-call", "/research/pipeline", "/content/produce"):
             keys = submissions.setdefault(url, [])
             keys.append(request.headers.get("idempotency-key"))
@@ -79,12 +91,11 @@ def main():
             page.wait_for_load_state("networkidle")
 
             def credentials():
-                page.locator(".access-panel > summary").click()
                 page.get_by_label("管理令牌", exact=True).fill("qa-secret")
+                page.get_by_text("工具审批权限（可选）", exact=True).click()
                 page.get_by_label("MCP 审批令牌", exact=True).fill("qa-secret")
-                page.get_by_role("button", name="应用令牌", exact=True).click()
+                page.get_by_role("button", name="连接工作台", exact=True).click()
                 expect(page.get_by_text("待审核洞察 QA", exact=True)).to_be_visible()
-                page.locator(".access-panel > summary").click()
 
             credentials()
             pending = page.locator(".insight-card").filter(has_text="待审核洞察 QA")
@@ -141,13 +152,10 @@ def main():
 
             page.reload()
             page.wait_for_load_state("networkidle")
-            # Credentials disappear on reload; reapply and read saved API fixture results.
-            page.locator(".access-panel > summary").click()
-            page.get_by_label("管理令牌", exact=True).fill("qa-secret")
-            page.get_by_label("MCP 审批令牌", exact=True).fill("qa-secret")
-            page.get_by_role("button", name="应用令牌", exact=True).click()
+            # The fixture restores server-session authority after reload.
             expect(page.get_by_text("候选规则 #41，仍需单独审核。", exact=True)).to_be_visible()
-            page.get_by_role("button", name="清除令牌", exact=True).click()
+            expect(page.get_by_label("管理令牌", exact=True)).to_have_count(0)
+            page.get_by_role("button", name="退出登录", exact=True).click()
             expect(page.locator(".insight-card")).to_have_count(0)
             assert page.evaluate("localStorage.length + sessionStorage.length") == 0
             assert not errors, errors

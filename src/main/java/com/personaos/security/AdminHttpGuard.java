@@ -44,6 +44,7 @@ public class AdminHttpGuard {
    * @return 通过时返回 null；失败时返回可直接透传的错误响应
    */
   public ResponseEntity<Map<String, Object>> guard(String token) {
+    if (ConsoleSessionService.requestAuthorized(false)) return null;
     if (!StringUtils.hasText(adminProperties.getToken())) {
       return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
           .body(Map.of("code", "ADMIN_TOKEN_NOT_CONFIGURED", "message", "后台管理令牌未配置"));
@@ -56,6 +57,11 @@ public class AdminHttpGuard {
                   "message", "后台管理令牌无效"));
     }
     return null;
+  }
+
+  /** Allow an earlier servlet filter to check the session authority on its explicit request. */
+  public ResponseEntity<Map<String, Object>> guard(String token, jakarta.servlet.http.HttpServletRequest request) {
+    return ConsoleSessionService.requestAuthorized(request, false) ? null : guard(token);
   }
 
   private boolean constantTimeEquals(String expected, String actual) {

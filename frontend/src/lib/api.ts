@@ -28,24 +28,45 @@ import type {
 
 const apiBase = '/api';
 
-// Tokens live only in this page's memory. Never persist credentials in browser storage or URLs.
-let consoleTokens = { admin: '', approval: '' };
-export function setConsoleTokens(admin: string, approval: string): void {
-  consoleTokens = { admin: admin.trim(), approval: approval.trim() };
+export interface ConsoleSession {
+  mode: 'local' | 'token';
+  authenticated: boolean;
+  approvalAuthenticated: boolean;
+  mcpEnabled: boolean;
+  csrfToken: string;
 }
+let consoleCsrf = '';
+export function setConsoleCsrf(value: string): void { consoleCsrf = value; }
+async function sessionRequest(method: string, body?: object): Promise<ConsoleSession> {
+  const response = await fetch('/api/console/session', {
+    method, credentials: 'same-origin', cache: 'no-store',
+    headers: { ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(consoleCsrf ? { 'X-PersonaOS-CSRF': consoleCsrf } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!response.ok) throw await toProblem(response);
+  return response.json();
+}
+export const getConsoleSession = () => sessionRequest('GET');
+export const loginConsole = (adminToken: string, approvalToken: string) => sessionRequest('POST', { adminToken, approvalToken });
+export const logoutConsole = () => sessionRequest('DELETE');
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   if (init?.body) headers.set('Content-Type', 'application/json');
-  const token = path.startsWith('/mcp/') ? consoleTokens.approval : consoleTokens.admin;
-  if (token) headers.set(path.startsWith('/mcp/') ? 'X-PersonaOS-Approval-Token' : 'X-PersonaOS-Admin-Token', token);
+  if (consoleCsrf && init?.method && !['GET', 'HEAD', 'OPTIONS'].includes(init.method.toUpperCase())) headers.set('X-PersonaOS-CSRF', consoleCsrf);
   const response = await fetch(`${apiBase}${path}`, {
     ...init,
+    credentials: 'same-origin',
     headers
   });
 
   if (!response.ok) {
-    throw await toProblem(response);
+    const problem = await toProblem(response);
+    if (problem.code === 'ADMIN_TOKEN_INVALID' || problem.code === 'ADMIN_TOKEN_NOT_CONFIGURED') {
+      window.dispatchEvent(new Event('personaos:session-expired'));
+    }
+    throw problem;
   }
 
   if (response.status === 204) {
@@ -92,9 +113,9 @@ export async function listTaskPage(cursor?: string, status?: string, q?: string)
   return {...page, items: page.items.map(toTaskItem)};
 }
 
-/** 下载凭据只放请求头，返回 Blob URL 给播放器；调用者负责撤销 URL。 */
+/** 下载沿用同源 HttpOnly 会话，返回 Blob URL 给播放器；调用者负责撤销 URL。 */
 export async function downloadAsset(id: string): Promise<Blob> {
-  const response = await fetch(`/api/assets/${encodeURIComponent(id)}/content`, {headers: {'X-PersonaOS-Admin-Token': consoleTokens.admin}});
+  const response = await fetch(`/api/assets/${encodeURIComponent(id)}/content`, { credentials: 'same-origin' });
   if (!response.ok) throw await toProblem(response); return response.blob();
 }
 

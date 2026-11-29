@@ -20,7 +20,7 @@ import java.io.IOException;
  * 路径解析与 MVC 一致，分号参数和编码不能使请求绕过认证。</p>
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
+@Order(Ordered.HIGHEST_PRECEDENCE + 2)
 @RequiredArgsConstructor
 public class SensitiveQueryFilter extends OncePerRequestFilter {
     private final AdminHttpGuard guard;
@@ -40,7 +40,7 @@ public class SensitiveQueryFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-        var denied = guard.guard(request.getHeader(AdminHttpGuard.HEADER));
+        var denied = guard.guard(request.getHeader(AdminHttpGuard.HEADER), request);
         if (denied != null) {
             response.setStatus(denied.getStatusCode().value());
             response.setContentType("application/json;charset=UTF-8");

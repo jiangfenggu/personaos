@@ -94,9 +94,16 @@ npm run dev
 ```
 
 Vite 默认端口 5173，如已占用会提示实际端口。
-前端顶部填写管理令牌和 MCP 审批令牌，分别对应下面两个请求头：
-`X-PersonaOS-Admin-Token`、`X-PersonaOS-Approval-Token`。
-令牌仅在本页内存中，刷新后需重新填写。
+首次进入控制台时输入管理令牌；需要工具权限时，可展开“工具审批权限”填写 MCP 审批令牌。
+后端验证通过后建立 HttpOnly、SameSite=Strict 会话 Cookie。切页、刷新无需重复填写；
+30 分钟无请求、后端重启或令牌轮换后需重新登录。令牌不进入 localStorage、sessionStorage 或 URL。
+脚本调用仍支持 `X-PersonaOS-Admin-Token`、`X-PersonaOS-Approval-Token`，无需改为 Cookie。
+
+仅本机开发可在启动后端前设置 `PERSONAOS_CONSOLE_LOCAL_ACCESS=true`，重启后自动进入控制台。
+开关默认关闭；要求 dev 且显式绑定 `127.0.0.1` 或 `::1`，prod 或非回环绑定会拒绝启动。
+启用本机模式时 `server.forward-headers-strategy` 必须保持 `none`，不能让代理改写来源地址。
+免令牌仅用于直接本机连接，不接受转发头和跨站请求；浏览器写操作仍需会话 CSRF 校验。
+本机进程因此可访问控制台，应只在可信电脑使用；外部工具和消息发送的业务审批仍然保留。
 
 生产前端使用 `npm run build` 生成 frontend/dist，交给静态服务器托管；
 需要把同源 /api 反向代理到后端，Vite 的开发代理不会自动存在于生产环境。

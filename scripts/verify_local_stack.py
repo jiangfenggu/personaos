@@ -92,6 +92,7 @@ class Fixture(http.server.SimpleHTTPRequestHandler):
         with response:
             body = response.read(); self.send_response(response.status)
             self.send_header("Content-Type", response.headers.get("Content-Type", "application/octet-stream"))
+            for cookie in response.headers.get_all("Set-Cookie", []): self.send_header("Set-Cookie", cookie)
             self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
 
     def do_GET(self):
@@ -136,19 +137,17 @@ def browser_checks(base, risk_id, task_id):
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
             errors = []; page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(base + "/#approvals"); page.wait_for_load_state("networkidle")
-            page.get_by_text("控制台访问令牌", exact=True).click()
             page.get_by_label("管理令牌", exact=True).fill(ADMIN)
+            page.get_by_text("工具审批权限（可选）", exact=True).click()
             page.get_by_label("MCP 审批令牌", exact=True).fill(APPROVAL)
-            page.get_by_role("button", name="应用令牌", exact=True).click()
+            page.get_by_role("button", name="连接工作台", exact=True).click()
             page.get_by_role("button", name="允许继续生成草稿", exact=True).wait_for()
             page.get_by_role("button", name="允许继续生成草稿", exact=True).click()
             wait_for(lambda: request(Fixture.backend, f"/api/tasks/{task_id}")["currentStep"] == "AWAITING_APPROVAL", "risk approval produces draft")
             page.reload(); page.wait_for_load_state("networkidle")
-            # Tokens intentionally disappear on reload; restoring access is a user-visible action.
-            page.get_by_text("控制台访问令牌", exact=True).click()
-            page.get_by_label("管理令牌", exact=True).fill(ADMIN); page.get_by_label("MCP 审批令牌", exact=True).fill(APPROVAL)
-            page.get_by_role("button", name="应用令牌", exact=True).click()
+            # Reload restores the HttpOnly session without re-entering credentials.
             page.get_by_role("button", name="拒绝草稿", exact=True).wait_for()
+            assert page.get_by_label("管理令牌", exact=True).count() == 0
             page.get_by_role("button", name="拒绝草稿", exact=True).click()
             wait_for(lambda: request(Fixture.backend, f"/api/tasks/{task_id}")["status"] == "FAILED", "draft rejection")
             for view, heading in [("plans", "目标与计划"), ("knowledge", "知识关系"), ("proactive", "主动建议"), ("assets", "媒体资产"), ("tasks", "任务流转"), ("memory", "记忆治理"), ("operations", "运行诊断")]:

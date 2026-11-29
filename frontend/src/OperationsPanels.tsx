@@ -1,37 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { listHypotheses, listToolRecovery, reconcileTool, reviewHypothesis, setConsoleTokens, submitExecution, triggerResearch } from './lib/api';
+import { listHypotheses, listToolRecovery, reconcileTool, reviewHypothesis, submitExecution, triggerResearch } from './lib/api';
 import type { PendingToolCall } from './lib/types';
 import { useSubmissionKey } from './lib/useSubmissionKey';
-
-/** Credentials apply to all console calls but disappear when this page is reloaded. */
-export function ConsoleAccess() {
-  const client = useQueryClient();
-  const [admin, setAdmin] = useState('');
-  const [approval, setApproval] = useState('');
-  const [message, setMessage] = useState('');
-  return <details className="panel access-panel">
-    <summary>控制台访问令牌</summary>
-    <form className="form-stack" onSubmit={async e => {
-      e.preventDefault();
-      // Cancel older reads before clearing their cache; credentials never enter query keys.
-      await client.cancelQueries();
-      setConsoleTokens(admin, approval);
-      await client.resetQueries();
-      setAdmin(''); setApproval('');
-      setMessage('令牌已应用。刷新页面后需重新填写。');
-    }}>
-      <p>填写服务端配置的管理令牌和 MCP 审批令牌，仅在当前页面内存中使用。</p>
-      <label>管理令牌<input type="password" autoComplete="off" value={admin} onChange={e => setAdmin(e.target.value)} /></label>
-      <label>MCP 审批令牌<input type="password" autoComplete="off" value={approval} onChange={e => setApproval(e.target.value)} /></label>
-      <div className="action-row"><button type="submit">应用令牌</button><button type="button" onClick={async () => {
-        await client.cancelQueries(); setConsoleTokens('', ''); setAdmin(''); setApproval('');
-        await client.resetQueries(); setMessage('已清除令牌。');
-      }}>清除令牌</button></div>
-      <p role="status">{message}</p>
-    </form>
-  </details>;
-}
 
 function ErrorMessage({ error }: { error: unknown }) {
   if (!error) return null;

@@ -17,4 +17,7 @@ public class AdminProperties {
 
     /** 后台管理令牌，对应请求头 X-PersonaOS-Admin-Token。 */
     private String token = "";
+
+    /** Explicit development convenience; startup and per-request checks require a direct loopback connection. */
+    private boolean localAccessEnabled = false;
 }

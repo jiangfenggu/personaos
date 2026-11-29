@@ -50,8 +50,14 @@
 - **网关**：`X-PersonaOS-Gateway-Token`，WechatIngressFilter。
 - **未鉴权**：当前 Controller 未接令牌门禁，表示实现现状，并非推荐公开部署。
 
+浏览器可通过控制台登录会话使用管理与审批权限；变更请求需要 `X-PersonaOS-CSRF`。
+既有脚本的独立令牌头继续有效。显式本机免令牌仅限 dev 与回环绑定，详见运行说明。
+
 | 方法 | 路径 | 用途 | 权限 |
 | --- | --- | --- | --- |
+| GET | `/api/console/session` | 查询登录模式、权限与已认证会话 CSRF | 无凭据时仅返回未登录状态 |
+| POST | `/api/console/session` | 验证管理及可选审批令牌，建立会话 | 登录凭据与来源检查 |
+| DELETE | `/api/console/session` | 退出控制台会话 | 有效会话写入需 CSRF |
 | GET | `/api/wechat/health` | 存活文本 | 未鉴权 |
 | POST | `/api/wechat/message` | 接收微信消息 | 网关 |
 | GET | `/api/tasks` | 任务过滤与列表 | 管理 |

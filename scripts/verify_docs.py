@@ -79,6 +79,7 @@ def main() -> int:
     files.append(ROOT / 'services/wechat-history/README.md')
     files.append(ROOT / 'services/wechat-gateway/README.md')
     files.append(DOCS / 'wechat-ui-automation-principles.md')
+    files.append(DOCS / 'console-session-update-2026-11-29.md')
     files += [ROOT / 'README.md', ROOT / 'SECURITY.md', DOCS / 'publication-review-2026-11-29.md', DOCS / 'ci/README.md']
     errors = check_links(files)
     reference = (DOCS / 'code-reference.md').read_text(encoding='utf-8')

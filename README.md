@@ -45,6 +45,11 @@ npm run dev
 打开终端显示的本地地址。模型、外部工具和消息发送按配置启用；外部写操作保留审批链。
 完整步骤见 [使用手册](docs/user-guide.md) 和 [运行与测试](docs/local-runtime-setup.md)。
 
+首次进入控制台时只需登录一次，切页与刷新会恢复 HttpOnly 会话。工具审批令牌可选，
+权限单独验证；错误令牌会明确提示。本机可信开发环境可显式设置
+`PERSONAOS_CONSOLE_LOCAL_ACCESS=true`，重启后免输入；默认关闭，prod 或非回环监听禁止开启。
+业务写操作仍保留 CSRF 和人工审批。详见 [控制台登录更新](docs/console-session-update-2026-11-29.md)。
+
 ## 微信监听
 
 [指定会话微信网关](services/wechat-gateway/README.md) 是独立的 Windows/Python 服务。
@@ -61,7 +66,7 @@ python scripts/verify_docs.py
 python -m unittest discover -s services/wechat-gateway -p "test_*.py"
 ```
 
-本次公开副本已通过 475 项后端测试（含数据库集成）、44 项 Python 测试和前端生产构建。
+本次公开副本已通过 484 项后端测试（含数据库集成）、44 项 Python 测试和前端生产构建。
 初始发布未自动启用 Actions；完整工作流已保留为文档模板。
 前端执行 `npm run build`。Python 服务测试需先安装对应 `requirements.txt`。
 PostgreSQL/pgvector 集成测试需要 Docker；没有 Docker 的跳过不算数据库验收通过。

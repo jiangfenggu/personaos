@@ -16,6 +16,7 @@ import {
   Gauge,
   GitBranch,
   Layers3,
+  Menu,
   Library,
   MessageSquare,
   Moon,
@@ -70,7 +71,8 @@ import {
 } from './lib/api';
 import { useConsoleStore } from './lib/store';
 import Landing from './landing/Landing';
-import { ConsoleAccess, ExecutionSubmit, HypothesisReview, ResearchTrigger, ToolRecovery } from './OperationsPanels';
+import { ExecutionSubmit, HypothesisReview, ResearchTrigger, ToolRecovery } from './OperationsPanels';
+import { ConsoleAccess, ConsoleSessionBoundary, ToolAccessHint, useConsoleSession } from './ConsoleSession';
 import { RiskReviewPanel, DraftGovernance, TaskExplorer, PlansWorkspace, MemoryTracing, IdentityEditor, GraphWorkspace, ProactiveWorkspace, IndependentPublish, AssetWorkspace, OperationsWorkspace } from './AgentWorkbench';
 import type {
   AiGatewayCandidate,
@@ -203,16 +205,20 @@ export default function App() {
     );
   }
 
-  return <ConsoleApp />;
+  return <ConsoleSessionBoundary><ConsoleApp /></ConsoleSessionBoundary>;
 }
 
 function ConsoleApp() {
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const { session } = useConsoleSession();
+  const toolsAvailable = session.mcpEnabled && session.approvalAuthenticated;
   const { activeView, setActiveView } = useConsoleStore();
   // replaceState does not fire hashchange — read live hash on each render (switchView setState re-renders)
   const hashView = typeof window === 'undefined' ? '' : window.location.hash.replace(/^#/, '');
   const view = (hashView || activeView) === 'dashboard' ? 'overview' : (hashView || activeView);
 
   const switchView = (id: string) => {
+    setNavigationOpen(false);
     if (typeof window !== 'undefined') {
       window.history.replaceState(null, '', `#${id}`);
     }
@@ -223,12 +229,12 @@ function ConsoleApp() {
   const masksQuery = useQuery({ queryKey: ['persona-masks'], queryFn: listPersonaMasks });
   const profilesQuery = useQuery({ queryKey: ['memory-profiles'], queryFn: listProfiles });
   const providersQuery = useQuery({ queryKey: ['ai-providers'], queryFn: listAiProviders });
-  const pendingToolsQuery = useQuery({ queryKey: ['mcp-pending'], queryFn: listPendingToolCalls, refetchInterval: 10000 });
+  const pendingToolsQuery = useQuery({ queryKey: ['mcp-pending'], queryFn: listPendingToolCalls, refetchInterval: 10000, enabled: toolsAvailable });
   const dreamQuery = useQuery({ queryKey: ['dream-insights'], queryFn: listDreamInsights, refetchInterval: 10000 });
   const latestContentQuery = useQuery({ queryKey: ['content-latest'], queryFn: getLatestContentPiece });
   const latestReviewQuery = useQuery({ queryKey: ['daily-review-latest'], queryFn: getLatestDailyReview });
 
-  const health = healthQuery.data ?? 'PersonaOS backend disconnected';
+  const health = healthQuery.isError ? 'PersonaOS backend disconnected' : healthQuery.data ?? 'PersonaOS backend disconnected';
   const tasks = tasksQuery.data ?? [];
   const masks = masksQuery.data ?? [];
   const profiles = profilesQuery.data ?? [];
@@ -263,7 +269,9 @@ function ConsoleApp() {
           </div>
         </div>
 
-        <nav className="nav-list" aria-label="主导航">
+        <button className="mobile-nav-toggle" aria-controls="console-navigation" aria-expanded={navigationOpen}
+          onClick={() => setNavigationOpen(value => !value)}><Menu size={18} />{viewMeta[view]?.title ?? '导航菜单'}<ChevronRight size={16} /></button>
+        <nav id="console-navigation" className={`nav-list${navigationOpen ? ' is-open' : ''}`} aria-label="主导航">
           {navItems.map((item) => {
             const Icon = item.icon;
             const itemCount = item.id === 'approvals' ? approvalCount : 0;
@@ -286,7 +294,7 @@ function ConsoleApp() {
         <div className="system-card">
           <span className="eyebrow">runtime</span>
           <strong>{health.includes('disconnected') ? '后端未连接' : '后端在线'}</strong>
-          <p>{health}</p>
+          <p>{health.includes('disconnected') ? '请检查本机服务是否运行' : '本机工作台连接正常'}</p>
         </div>
       </aside>
 
@@ -306,6 +314,8 @@ function ConsoleApp() {
             latestContent={latestContent}
             latestReview={latestReview}
             loading={tasksQuery.isLoading || masksQuery.isLoading || profilesQuery.isLoading || providersQuery.isLoading}
+            unavailable={dashboardErrors.length > 0}
+            onNavigate={switchView}
           />
         )}
         {view === 'tasks' && <><ExecutionSubmit /><TaskExplorer /></>}
@@ -317,7 +327,7 @@ function ConsoleApp() {
         {view === 'gateways' && <AiGatewayAdmin connected={!health.includes('disconnected')} />}
         {view === 'dream' && <DreamView connected={!health.includes('disconnected')} insights={dreamInsights} />}
         {view === 'content' && <><ContentView connected={!health.includes('disconnected')} latest={latestContent} /><IndependentPublish /></>}
-        {view === 'mcp' && <><McpView connected={!health.includes('disconnected')} pending={pendingTools} /><ToolRecovery /></>}
+        {view === 'mcp' && (toolsAvailable ? <><McpView connected={!health.includes('disconnected')} pending={pendingTools} /><ToolRecovery /></> : <ToolAccessHint />)}
         {view === 'rag' && <RagView connected={!health.includes('disconnected')} />}
         {view === 'research' && <><ResearchTrigger /><ResearchView latest={latestReview} /></>}
         {view === 'plans' && <PlansWorkspace />}
@@ -381,7 +391,9 @@ function Overview({
   dreamInsights,
   latestContent,
   latestReview,
-  loading
+  loading,
+  unavailable,
+  onNavigate
 }: {
   health: string;
   tasks: TaskItem[];
@@ -393,6 +405,8 @@ function Overview({
   latestContent: ContentPiece | null;
   latestReview: ResearchReport | null;
   loading: boolean;
+  unavailable: boolean;
+  onNavigate: (view: string) => void;
 }) {
   const queryClient = useQueryClient();
   const running = tasks.filter((task) => task.status === 'RUNNING');
@@ -406,14 +420,30 @@ function Overview({
   if (loading) {
     return <ConsoleSkeleton />;
   }
+  if (unavailable || !connected) {
+    return <BackendUnavailablePanel onRetry={() => queryClient.invalidateQueries()} />;
+  }
 
   return (
     <section className="view-stack overview-view">
+      {!tasks.length && <section className="getting-started">
+        <div><span className="eyebrow">开始使用</span><h2>给工作台一个目标</h2>
+          <p>先描述你希望完成的事情，再查看执行步骤。需要发送消息或调用外部写入工具时，会请你确认。</p>
+          <div className="action-row"><button className="primary-action" onClick={() => onNavigate('plans')}><Plus size={16} />创建第一个目标</button>
+            <button className="text-action" onClick={() => onNavigate('operations')}>检查运行环境<ChevronRight size={15} /></button></div>
+        </div>
+        <ol className="setup-checklist">
+          <li><CheckCircle2 size={18} /><div><strong>工作台已连接</strong><span>任务与审批状态会自动更新</span></div></li>
+          <li><Bot size={18} /><div><strong>检查模型配置</strong><span>{availableProviders.length ? `有 ${availableProviders.length} 个可用路由，实际调用以服务端状态为准` : '暂未发现可用模型，请先完成配置'}</span></div></li>
+          <li><ShieldCheck size={18} /><div><strong>重要操作由你确认</strong><span>在审批队列查看待处理事项</span></div></li>
+        </ol>
+      </section>}
       <section className={pendingApprovals || failedOrBlocked.length || !connected ? 'priority-queue has-items' : 'priority-queue'}>
         <div>
           <span className="eyebrow">现在需要处理</span>
           <strong>{!connected ? '运行时连接中断' : pendingApprovals ? `${pendingApprovals} 项等待主人决策` : failedOrBlocked.length ? `${failedOrBlocked.length} 项运行异常` : '当前没有阻塞事项'}</strong>
-          <p>{!connected ? '恢复后端连接后，任务与审批队列会自动同步。' : pendingApprovals ? '审批队列聚合了暂停任务、工具调用与待审洞察。' : '系统正在按既定规则运行，无需立即介入。'}</p>
+          <p>{!connected ? '恢复连接后，任务与审批队列会自动同步。' : pendingApprovals ? '前往审批队列，核对操作内容后再决定是否继续。' : failedOrBlocked.length ? '前往任务流转，查看失败原因和恢复记录。' : tasks.length ? '当前已加载的任务中没有需要立即处理的事项。' : '还没有任务。创建目标后，可在这里跟踪进展。'}</p>
+          {(pendingApprovals > 0 || failedOrBlocked.length > 0) && <button className="text-action" onClick={() => onNavigate(pendingApprovals ? 'approvals' : 'tasks')}>查看待处理事项<ChevronRight size={14} /></button>}
         </div>
         <span className="priority-count">{pendingApprovals || failedOrBlocked.length}</span>
       </section>
@@ -429,7 +459,7 @@ function Overview({
         tasks={tasks.length}
         masks={masks.length}
         profiles={profiles.length}
-        providers={providers.length}
+        providers={availableProviders.length}
         pendingApprovals={pendingApprovals}
         latestContent={Boolean(latestContent)}
         latestReview={Boolean(latestReview)}
@@ -445,13 +475,13 @@ function Overview({
               {tasks.slice(0, 6).map((task) => <TaskCard key={task.taskId} task={task} compact />)}
             </div>
           ) : (
-            <EmptyState title="暂无任务快照" body="后端当前没有返回任务。新消息、内容生产或系统任务入队后会显示在这里。" />
+            <EmptyState title="还没有任务" body="从目标与计划提交一项工作，执行进度和需要你确认的步骤会出现在这里。" />
           )}
         </section>
 
         <section className="panel">
           <PanelTitle icon={Sparkles} title="当前人格层" subtitle="动态选择面具，不改变系统底层决策" />
-          {masks.length ? <MaskCard mask={masks.find((item) => item.active) ?? masks[0]} dense /> : <EmptyState title="无面具" body="/api/persona/masks 没有返回配置。" />}
+          {masks.length ? <MaskCard mask={masks.find((item) => item.active) ?? masks[0]} dense /> : <EmptyState title="尚未配置人格" body="配置社交表达风格后，可以在这里查看当前使用的人格。" />}
         </section>
 
         <section className="panel">
@@ -461,13 +491,13 @@ function Overview({
               {pendingDreams.slice(0, 3).map((insight) => <MiniLine key={insight.id} title={insight.insightType} body={insight.summary} />)}
             </div>
           ) : (
-            <EmptyState title="暂无待审洞察" body="Dream Insight 当前没有 PENDING_REVIEW 数据。" />
+            <EmptyState title="暂无待审洞察" body="有新的复盘建议时会出现在这里，审核后才会用于后续工作。" />
           )}
         </section>
 
         <section className="panel">
           <PanelTitle icon={FileText} title="最新内容" subtitle="Content Agent 最近一次产出" />
-          {latestContent ? <ContentPreview piece={latestContent} /> : <EmptyState title="暂无内容" body="/api/content/latest 当前为空。" />}
+          {latestContent ? <ContentPreview piece={latestContent} /> : <EmptyState title="还没有内容产出" body="在内容生产中提交选题，完成后的最新作品会显示在这里。" />}
         </section>
 
         <section className="panel span-2">
@@ -475,7 +505,7 @@ function Overview({
           {latestReview ? (
             <ReportPreview report={latestReview} />
           ) : (
-            <EmptyState title="暂无复盘" body="/api/research/daily/latest 当前没有报告。" />
+            <EmptyState title="还没有复盘报告" body="积累任务记录后，前往每日复盘生成运行总结与行动建议。" />
           )}
         </section>
       </div>
@@ -487,22 +517,22 @@ function BackendUnavailablePanel({ onRetry }: { onRetry: () => void }) {
   return (
     <section className="offline-contract">
       <div className="offline-copy">
-        <span className="eyebrow">后端暂不可用</span>
-        <strong>前端不会伪造业务数据；当前展示的是接口契约和空状态。</strong>
-        <p>Vite 已配置代理：<code>/api → http://127.0.0.1:7824</code>。后端恢复后，下面这些模块会自动从真实接口刷新。</p>
+        <span className="eyebrow">连接需要检查</span>
+        <strong>暂时无法完整读取工作台数据</strong>
+        <p>请确认后端仍在运行，或稍后重试。恢复连接后，任务与审批记录会自动同步。</p>
         <button className="secondary-action" onClick={onRetry}>
           <RefreshCw size={15} />
-          重新检测接口
+          重新连接
         </button>
       </div>
-      <div className="api-contract-grid">
+      <details className="record-details"><summary>查看连接诊断</summary><p>开发服务通过 /api 代理访问本机后端。</p><div className="api-contract-grid">
         {apiGroups.map((group) => (
           <article className="api-contract-card" key={group.name}>
             <strong>{group.name}</strong>
             {group.endpoints.map((endpoint) => <code key={endpoint} title={endpoint}>{endpoint}</code>)}
           </article>
         ))}
-      </div>
+      </div></details>
     </section>
   );
 }
@@ -541,7 +571,7 @@ function SystemSignal({
     <section className="system-signal">
       <div>
         <span className="eyebrow">系统信号</span>
-        <strong>{connected ? '接口已接入，当前展示真实返回' : '前端已启动，等待 7824 后端响应'}</strong>
+        <strong>{connected ? '工作台状态' : '正在等待服务连接'}</strong>
       </div>
       <div className="signal-track">
         {modules.map((item) => (

@@ -8,7 +8,8 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:7824',
-        changeOrigin: true
+        // Preserve the browser host so console session origin checks also work on localhost.
+        changeOrigin: false
       }
     }
   }

@@ -15,6 +15,8 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     const url = req.url.split('?')[0];
     if (url === '/api/wechat/health') return res.end('PersonaOS backend healthy');
+    if (url === '/api/console/session') return res.end(JSON.stringify({mode:'local', authenticated:true, approvalAuthenticated:true, mcpEnabled:true, csrfToken:'synthetic-local-csrf'}));
+    if (!['GET','HEAD'].includes(req.method)) assert.equal(req.headers['x-personaos-csrf'], 'synthetic-local-csrf');
     if (url === '/api/task-pages') return res.end('{"items":[],"nextCursor":null}');
     if (url.endsWith('/latest')) { res.statusCode = 204; return res.end(); }
     if (url === '/api/mcp/status') return res.end(JSON.stringify({ enabled: true, configuredServers: 1, discoveredTools: 0, servers: [] }));
@@ -73,13 +75,9 @@ try {
   // A surviving browser may already have this URL; a hash-only navigation would keep the previous JS bundle.
   await send('Page.navigate',{url:'about:blank'}); await sleep(200);
   await send('Page.navigate',{url:'http://127.0.0.1:5186/#mcp'}); await sleep(1200);
-  await evaluate("document.querySelector('.access-panel').open=true");
-  await input('.access-panel input:nth-of-type(1)', 'admin-qa');
-  await input('.access-panel label:nth-of-type(2) input', 'approval-qa');
-  await click('应用令牌'); await sleep(600);
-  assert(calls.some(c => c.url === '/api/mcp/recovery' && c.headers['x-personaos-approval-token']==='approval-qa'));
-  assert(calls.some(c => c.url.startsWith('/api/memory/profiles') && c.headers['x-personaos-admin-token']==='admin-qa'));
-  await evaluate("document.querySelector('.access-panel').open=false");
+  assert(calls.some(c => c.url === '/api/console/session'));
+  assert(calls.some(c => c.url === '/api/mcp/recovery'));
+  assert(calls.some(c => c.url.startsWith('/api/memory/profiles')));
   await evaluate("document.querySelector('.operations-panel').scrollIntoView()");
   const recoveryDesktop = await send('Page.captureScreenshot',{format:'png'});
   fs.writeFileSync('target/recovery-desktop-qa.png',Buffer.from(recoveryDesktop.data,'base64'));
@@ -103,7 +101,7 @@ try {
   await input('.operations-panel textarea', '{"taskId":"qa"}'); await click('提交任务'); await sleep(300);
   assert.equal(calls.find(c=>c.url==='/api/execution/tool-call').body.arguments.taskId,'qa');
   await route('#research'); await click('启动研究流水线'); await sleep(300);
-  assert(calls.some(c=>c.url==='/api/research/pipeline' && c.headers['x-personaos-admin-token']==='admin-qa'));
+  assert(calls.some(c=>c.url==='/api/research/pipeline' && c.headers['x-personaos-csrf']==='synthetic-local-csrf'));
   await route('#memory'); await click('通过规则'); await sleep(300);
   assert(calls.some(c=>c.url==='/api/memory/hypotheses/1/status' && c.body.status==='APPROVED'));
   await click('重试规则生效'); await sleep(300);

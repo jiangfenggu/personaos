@@ -209,6 +209,7 @@ public class McpController {
         if (!mcpProperties.isEnabled()) {
             return disabled();
         }
+        if (com.personaos.security.ConsoleSessionService.requestAuthorized(true)) return null;
         if (!StringUtils.hasText(mcpProperties.getApprovalToken())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "code", "MCP_APPROVAL_TOKEN_REQUIRED",

@@ -1,6 +1,7 @@
 personaos:
   admin:
     token: ${PERSONAOS_ADMIN_TOKEN:}
+    local-access-enabled: ${PERSONAOS_CONSOLE_LOCAL_ACCESS:false}
 
   persona:
     name: ${PERSONAOS_PERSONA_NAME:PersonaOS}
